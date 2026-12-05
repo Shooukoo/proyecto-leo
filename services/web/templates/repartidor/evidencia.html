@@ -1,0 +1,46 @@
+{% extends "base_movil.html" %}
+{% block titulo %}Evidencia{% endblock %}{% block encabezado %}Evidencia #{{ pedido.id }}{% endblock %}
+{% block volver %}<a href="{% url 'repartidor_pedido' pedido.id %}">&larr; Volver</a>{% endblock %}
+{% block contenido %}
+{% if pedido.es_cod %}<div class="aviso error">Cobra ${{ pedido.monto_cod }} antes de entregar.</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="pila" id="evidencia">{% csrf_token %}{% include "parciales/errores.html" %}
+{% include "parciales/campo.html" with campo=form.foto %}
+<div class="campo"><span id="et-firma" style="font-size:13px;font-weight:600">Firma</span><canvas class="firma" width="600" height="220" aria-labelledby="et-firma"></canvas><button type="button" class="enlace" id="borrar">Borrar firma</button></div>
+{{ form.firma }}{{ form.latitud }}{{ form.longitud }}
+{% include "parciales/campo.html" with campo=form.recibe %}
+{% include "parciales/campo.html" with campo=form.comentario %}
+<div class="tarjeta"><div class="dato"><span>Ubicación</span><strong id="donde" role="status">Obteniendo…</strong></div></div>
+<button class="boton" id="enviar">Marcar como entregado</button></form>
+{% endblock %}
+{% block guion %}<script>
+const f = document.getElementById('evidencia'), lienzo = f.querySelector('canvas'), trazo = lienzo.getContext('2d');
+const donde = document.getElementById('donde'), boton = document.getElementById('enviar');
+let dibujando = false, firmado = false;
+trazo.lineWidth = 3; trazo.lineCap = 'round';
+const punto = e => { const r = lienzo.getBoundingClientRect(); return [(e.clientX - r.left) * lienzo.width / r.width, (e.clientY - r.top) * lienzo.height / r.height]; };
+lienzo.addEventListener('pointerdown', e => { dibujando = true; lienzo.setPointerCapture(e.pointerId); trazo.beginPath(); trazo.moveTo(...punto(e)); });
+lienzo.addEventListener('pointermove', e => { if (!dibujando) return; trazo.lineTo(...punto(e)); trazo.stroke(); firmado = true; });
+lienzo.addEventListener('pointerup', () => { dibujando = false; if (firmado) f.firma.value = lienzo.toDataURL('image/png'); });
+document.getElementById('borrar').addEventListener('click', () => { trazo.clearRect(0, 0, lienzo.width, lienzo.height); firmado = false; f.firma.value = ''; });
+// Reduce la foto antes de subirla para no exceder el límite del servidor.
+f.foto.addEventListener('change', async () => {
+  const original = f.foto.files[0];
+  if (!original) return;
+  boton.disabled = true;
+  try {
+    const img = await createImageBitmap(original);
+    const escala = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width * escala; c.height = img.height * escala;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.7));
+    const lista = new DataTransfer();
+    lista.items.add(new File([blob], 'foto.jpg', {type: 'image/jpeg'}));
+    f.foto.files = lista.files;
+  } finally { boton.disabled = false; }
+});
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => {
+  f.latitud.value = p.coords.latitude.toFixed(6); f.longitud.value = p.coords.longitude.toFixed(6);
+  donde.textContent = f.latitud.value + ', ' + f.longitud.value;
+}, () => donde.textContent = 'No disponible'); else donde.textContent = 'No disponible';
+</script>{% endblock %}

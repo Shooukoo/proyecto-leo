@@ -1,0 +1,4 @@
+{% extends "acceso/base.html" %}
+{% block titulo %}Registro{% endblock %}
+{% block contenido %}<a href="{% url 'entrar' %}">&larr; Volver</a><h2>Crea tu cuenta</h2>
+<form method="post" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}<button class="boton">Crear cuenta</button></form>{% endblock %}

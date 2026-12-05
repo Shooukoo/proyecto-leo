@@ -1,0 +1,20 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Flota{% endblock %}{% block encabezado %}Flota{% endblock %}
+{% block contenido %}
+<div class="fila entre"><span class="suave">Última ubicación de cada repartidor. Se actualiza por consulta.</span><a class="boton secundario" href="">Actualizar</a></div>
+<div class="tabla"><table><thead><tr><th scope="col">Repartidor</th><th scope="col">Última señal</th><th scope="col">Pedido</th><th scope="col">Velocidad</th><th scope="col">Batería</th><th scope="col">Ubicación</th></tr></thead><tbody>
+{% for u in posiciones %}<tr><td>{{ repartidores|clave:u.repartidor_id|default:u.repartidor_id }}</td><td>{{ u.timestamp|fecha }}</td><td>{% if u.pedido_id %}<a href="{% url 'operador_pedido' u.pedido_id %}">#{{ u.pedido_id }}</a>{% else %}—{% endif %}</td>
+<td>{% if u.velocidad_kmh is not None %}{{ u.velocidad_kmh }} km/h{% else %}—{% endif %}</td><td>{% if u.bateria_pct is not None %}{{ u.bateria_pct }}%{% else %}—{% endif %}</td><td><a href="{{ u|mapa }}" target="_blank" rel="noopener noreferrer">Ver en el mapa</a></td></tr>
+{% empty %}<tr><td colspan="6" class="suave">Todavía no hay ubicaciones registradas.</td></tr>{% endfor %}</tbody></table></div>
+<div class="rejilla">
+<section class="tarjeta"><h2>Alertas</h2>
+{% for nombre in sin_senal %}<div><span class="etiqueta alerta">Sin señal</span> {{ nombre }} tiene pedidos en ruta y no reporta hace más de 30 minutos.</div>{% endfor %}
+{% for p in incidencias %}<div><span class="etiqueta alerta">Incidencia</span> <a href="{% url 'operador_pedido' p.id %}">Pedido #{{ p.id }}</a> · {{ p.destino_detalle.colonia }}</div>{% endfor %}
+{% for p in sin_asignar %}<div><span class="etiqueta">Sin asignar</span> <a href="{% url 'operador_pedido' p.id %}">Pedido #{{ p.id }}</a> · {{ p.prioridad }}</div>{% endfor %}
+{% if not sin_senal and not incidencias and not sin_asignar %}<span class="suave">Sin alertas.</span>{% endif %}</section>
+<section class="tarjeta"><h2>Pendientes por zona</h2><span class="suave">Pedidos sin asignar, agrupados para armar rutas.</span>
+{% for z in zonas %}<div><strong>{{ z.colonia }}, {{ z.ciudad }}</strong><div class="suave">{{ z.pedidos|length }} pedido{{ z.pedidos|length|pluralize }} · {{ z.peso|floatformat:2 }} kg ·
+{% for p in z.pedidos %}<a href="{% url 'operador_pedido' p.id %}">#{{ p.id }}</a> {% endfor %}</div></div>
+{% empty %}<span class="suave">No hay pendientes.</span>{% endfor %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Pedido #{{ pedido.id }}{% endblock %}{% block encabezado %}Pedido #{{ pedido.id }}{% endblock %}
+{% block contenido %}
+<div class="rejilla">
+<section class="tarjeta"><h2>Datos del envío</h2>
+<div class="dato"><span>Folio</span><strong>{{ pedido.folio }}</strong></div>
+<div class="dato"><span>Cliente</span><strong>{{ pedido.cliente_nombre }}</strong></div>
+<div class="dato"><span>Origen</span><strong>{{ pedido.origen_detalle|direccion }}</strong></div>
+<div class="dato"><span>Destino</span><strong>{{ pedido.destino_detalle|direccion }}</strong></div>
+<div class="dato"><span>Recibe</span><strong>{{ pedido.recibe.nombre }} {{ pedido.recibe.telefono }}</strong></div>
+<div class="dato"><span>Descripción</span><strong>{{ pedido.descripcion|default:"—" }}</strong></div>
+<div class="dato"><span>Peso</span><strong>{{ pedido.peso_kg }} kg</strong></div>
+<div class="dato"><span>Prioridad</span><strong>{{ pedido.prioridad|capfirst }}</strong></div>
+<div class="dato"><span>Contra entrega</span><strong>{% if pedido.es_cod %}${{ pedido.monto_cod }}{% else %}No{% endif %}</strong></div>
+<a class="boton secundario" href="{% url 'operador_pedido_editar' pedido.id %}">Editar</a></section>
+<div class="pila">
+<section class="tarjeta"><h2>Cambiar estado</h2><div class="fila"><span class="suave">Actual</span>{% include "parciales/estado.html" with valor=pedido.estado %}</div>
+{% if siguientes %}<form method="post" action="{% url 'operador_estado' pedido.id %}" class="pila">{% csrf_token %}
+<div class="campo"><label for="cm">Comentario</label><input id="cm" name="comentario" maxlength="255" placeholder="Opcional"></div>
+{% for s in siguientes %}<button class="boton{% if not forloop.first %} secundario{% endif %}" name="estado" value="{{ s }}">Pasar a {{ s|estado|lower }}</button>{% endfor %}</form>
+{% else %}<span class="suave">El pedido está cerrado.</span>{% endif %}</section>
+<section class="tarjeta"><h2>Repartidor</h2><form method="post" action="{% url 'operador_asignar' pedido.id %}" class="pila">{% csrf_token %}
+<div class="campo"><label for="ri">Asignado a</label><select id="ri" name="repartidor_id"><option value="">Sin asignar</option>
+{% for id, nombre in repartidores.items %}<option value="{{ id }}"{% if id == pedido.repartidor_id %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
+<button class="boton secundario">Guardar asignación</button></form></section>
+</div>
+<section class="tarjeta"><h2>Historial de estados</h2>
+<div class="paso"><span class="punto"></span><div><strong>Creado</strong><div class="suave">{{ pedido.creado|fecha }}</div></div></div>
+{% for h in historial %}<div class="paso"><span class="punto"></span><div><strong>{{ h.estado_anterior|estado }} → {{ h.estado_nuevo|estado }}</strong>
+<div class="suave">{{ h.fecha|fecha }} por {{ repartidores|clave:h.usuario_id|default:"personal" }} (usuario #{{ h.usuario_id }}){% if h.comentario %}. {{ h.comentario }}{% endif %}</div></div></div>{% endfor %}
+</section>
+</div>
+{% if aviso_tracking %}<div class="aviso error">{{ aviso_tracking }}</div>{% else %}
+<section class="tarjeta"><h2>Última ubicación</h2>
+{% if ubicacion %}<div>{{ ubicacion.latitud }}, {{ ubicacion.longitud }} · {{ ubicacion.timestamp|fecha }}</div><a href="{{ ubicacion|mapa }}" target="_blank" rel="noopener noreferrer">Ver en el mapa</a>
+{% else %}<span class="suave">Sin ubicaciones registradas para este pedido.</span>{% endif %}</section>
+<section class="tarjeta evidencia"><h2>Eventos y evidencia</h2>
+{% for e in eventos %}<div class="pila"><div><strong>{{ e.tipo|capfirst }}</strong> <span class="suave">{{ e.timestamp|fecha }}</span></div>
+{% if e.datos.motivo %}<div>Motivo: {{ e.datos.motivo }}</div>{% endif %}{% if e.datos.recibe %}<div>Recibió: {{ e.datos.recibe }}</div>{% endif %}{% if e.datos.comentario %}<div class="suave">{{ e.datos.comentario }}</div>{% endif %}
+{% if e.datos.latitud %}<a href="{{ e.datos|mapa }}" target="_blank" rel="noopener noreferrer">Lugar del registro</a>{% endif %}
+<div class="fila">{% if e.datos.foto %}<img src="{{ e.datos.foto }}" alt="Foto de evidencia">{% endif %}{% if e.datos.firma %}<img src="{{ e.datos.firma }}" alt="Firma de quien recibió">{% endif %}</div></div>
+{% empty %}<span class="suave">Sin eventos.</span>{% endfor %}</section>
+{% endif %}
+{% endblock %}

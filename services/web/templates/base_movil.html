@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<div class="movil">
+<header>
+{% block volver %}{% endblock %}
+<div class="fila entre"><h1>{% block encabezado %}{% endblock %}</h1>
+<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="enlace">Salir</button></form></div>
+</header>
+<main>
+{% include "parciales/mensajes.html" %}
+{% block contenido %}{% endblock %}
+</main>
+<nav aria-label="Principal">
+{% for ruta, texto in navegacion %}{% url ruta as destino %}<a href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+</nav>
+</div>
+{% endblock %}

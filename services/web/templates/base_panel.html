@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<div class="panel">
+<nav aria-label="Principal">
+<div class="titulo" style="font-size:18px;padding:0 12px">paqueteria-ia</div>
+<div class="suave" style="padding:0 12px 16px">{{ nombre_rol }} · {{ usuario.email }}</div>
+{% for ruta, texto in navegacion %}{% url ruta as destino %}<a href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+<form method="post" action="{% url 'salir' %}" style="padding:24px 12px 0">{% csrf_token %}<button class="enlace">Cerrar sesión</button></form>
+</nav>
+<main>
+<h1>{% block encabezado %}{% endblock %}</h1>
+{% include "parciales/mensajes.html" %}
+{% block contenido %}{% endblock %}
+</main>
+</div>
+{% endblock %}

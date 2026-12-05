@@ -1,0 +1,8 @@
+{% extends "base_movil.html" %}
+{% block titulo %}Solicitar envío{% endblock %}{% block encabezado %}Solicitar envío{% endblock %}
+{% block contenido %}
+{% if direcciones|length < 2 %}<div class="aviso">Agrega al menos dos direcciones (origen y destino) para solicitar un envío.</div>{% endif %}
+<form method="post" class="pila">{% csrf_token %}<input type="hidden" name="accion" value="envio">{% include "parciales/campos.html" %}<button class="boton">Solicitar</button></form>
+<details class="tarjeta"{% if direcciones|length < 2 or direccion_form.errors %} open{% endif %}><summary style="min-height:32px;cursor:pointer"><strong>Agregar una dirección</strong></summary>
+<form method="post" class="pila" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="accion" value="direccion">{% include "parciales/campos.html" with form=direccion_form %}<button class="boton secundario">Guardar dirección</button></form></details>
+{% endblock %}

@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Recorre las pantallas de cada rol contra el stack real. Uso: scripts/humo_web.py <DEMO_PASSWORD>"""
+
+import re
+import sys
+import urllib.parse
+import urllib.request
+from http.cookiejar import CookieJar
+
+BASE = "http://localhost:8000"
+PANTALLAS = {
+    "cliente": ["/cliente/", "/cliente/nuevo/", "/cliente/chat/", "/cliente/avisos/"],
+    "repartidor": ["/repartidor/"],
+    "operador": [
+        "/operador/pedidos/",
+        "/operador/pedidos/nuevo/",
+        "/operador/clientes/",
+        "/operador/flota/",
+        "/operador/conversaciones/",
+    ],
+    "gerente": ["/gerente/", "/gerente/reportes/?reporte=desempeno"],
+    "admin": ["/admin-sistema/usuarios/", "/admin-sistema/servicios/"],
+}
+
+
+def main(password):
+    for usuario, rutas in PANTALLAS.items():
+        navegador = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+        html = navegador.open(f"{BASE}/entrar/").read().decode()
+        csrf = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', html).group(1)
+        datos = {"csrfmiddlewaretoken": csrf, "email": f"{usuario}@paqueteria.test"}
+        datos["password"] = password
+        resp = navegador.open(f"{BASE}/entrar/", urllib.parse.urlencode(datos).encode())
+        assert "/entrar/" not in resp.url, f"{usuario}: no pudo iniciar sesión"
+        for ruta in rutas:
+            resp = navegador.open(BASE + ruta)  # un 4xx o 5xx lanza excepción
+            assert "/entrar/" not in resp.url, f"{usuario}: sesión perdida en {ruta}"
+            print(f"ok {usuario} {ruta}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

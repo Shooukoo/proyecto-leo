@@ -104,6 +104,26 @@ services:
       tracking: {condition: service_healthy}
     healthcheck: *app-health
 
+  web:
+    restart: unless-stopped
+    build: ./services/web
+    ports: ["8000:8080"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?define DJANGO_SECRET_KEY en .env}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+      DJANGO_ALLOWED_HOSTS: ${WEB_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      WEB_COOKIE_SECURE: ${WEB_COOKIE_SECURE:-false}
+      AUTH_URL: http://auth:8080
+      PEDIDOS_URL: http://pedidos:8080
+      TRACKING_URL: http://tracking:8080
+      CHATBOT_URL: http://chatbot:8080
+    depends_on:
+      auth: {condition: service_healthy}
+      pedidos: {condition: service_healthy}
+      tracking: {condition: service_healthy}
+      chatbot: {condition: service_healthy}
+    healthcheck: *app-health
+
 volumes:
   pgdata-auth:
   pgdata-pedidos:

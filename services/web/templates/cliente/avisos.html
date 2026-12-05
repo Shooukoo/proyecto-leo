@@ -1,0 +1,6 @@
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Avisos{% endblock %}{% block encabezado %}Avisos{% endblock %}
+{% block contenido %}
+{% for a in avisos %}<a class="tarjeta" href="{% url 'cliente_pedido' a.pedido %}"><strong>{{ a.titulo }}</strong><span class="suave">Pedido #{{ a.pedido }}{% if a.comentario %} · {{ a.comentario }}{% endif %}</span><span class="suave">{{ a.fecha|fecha }}</span></a>
+{% empty %}<div class="tarjeta suave">Sin avisos por ahora.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Asistente{% endblock %}{% block encabezado %}Asistente{% endblock %}
+{% block contenido %}
+{% for m in conversacion.mensajes %}<div class="burbuja{% if m.rol == 'usuario' %} propia{% endif %}">{% if m.rol == 'agente' %}<strong>Agente: </strong>{% endif %}{{ m.texto }}</div>
+{% empty %}<div class="burbuja">Hola. Pregúntame por el estado o la ubicación de un pedido.</div>{% endfor %}
+{% if conversacion.estado == 'escalada' %}<div class="fila"><span class="etiqueta escalada">Escalada</span><a href="{% url 'cliente_chat' %}">Actualizar</a></div><span class="suave">Una persona responderá en esta conversación.</span>
+{% elif conversacion.estado == 'cerrada' %}<div class="fila"><span class="etiqueta">Cerrada</span></div>{% endif %}
+<div style="flex:1" id="fin"></div>
+{% if conversacion %}<form method="post">{% csrf_token %}<input type="hidden" name="accion" value="nueva"><button class="boton secundario" style="width:100%">Nueva conversación</button></form>{% endif %}
+{% if conversacion.estado != 'cerrada' %}<form method="post" class="fila" style="flex-wrap:nowrap">{% csrf_token %}<input name="mensaje" value="{{ texto }}" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje" maxlength="1000" required style="flex:1;min-width:0"><button class="boton">Enviar</button></form>{% endif %}
+{% endblock %}
+{% block guion %}{% if conversacion %}<script>
+document.getElementById('fin').scrollIntoView(false);
+{% if conversacion.estado == 'escalada' %}const campo = document.querySelector('input[name=mensaje]');
+setInterval(() => { if (!campo.value && document.activeElement !== campo) location.reload(); }, 15000);{% endif %}
+</script>{% endif %}{% endblock %}

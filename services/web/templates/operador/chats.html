@@ -1,0 +1,18 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Conversaciones{% endblock %}{% block encabezado %}Conversaciones{% endblock %}
+{% block contenido %}
+<div class="fila"><a class="etiqueta{% if estado == 'escalada' %} activa{% endif %}" href="?estado=escalada">Escaladas</a><a class="etiqueta{% if estado == 'abierta' %} activa{% endif %}" href="?estado=abierta">Abiertas</a><a class="etiqueta{% if estado == 'cerrada' %} activa{% endif %}" href="?estado=cerrada">Cerradas</a></div>
+<div class="rejilla">
+<div class="pila">
+{% for c in pagina.resultados %}<a class="tarjeta{% if c.id == conversacion.id %} activa{% endif %}" href="{% url_con c=c.id %}"><div class="fila entre"><strong>Usuario #{{ c.usuario_id }}</strong><span class="suave">{{ c.actualizado|fecha }}</span></div>
+{% with ultimo=c.mensajes|last %}<div class="suave">{{ ultimo.texto|truncatechars:90 }}</div>{% endwith %}</a>
+{% empty %}<div class="tarjeta suave">No hay conversaciones.</div>{% endfor %}
+{% include "parciales/paginacion.html" %}</div>
+{% if conversacion %}<section class="tarjeta"><div class="fila entre"><h2>Usuario #{{ conversacion.usuario_id }}</h2><span class="etiqueta {{ conversacion.estado }}">{{ conversacion.estado|capfirst }}</span></div>
+{% for m in conversacion.mensajes %}<div class="burbuja{% if m.rol != 'usuario' %} propia{% endif %}">{{ m.texto }}</div>
+<div class="suave"{% if m.rol != 'usuario' %} style="align-self:flex-end"{% endif %}>{% if m.rol == 'agente' %}Agente · {% elif m.rol == 'asistente' %}Asistente · {% endif %}{{ m.timestamp|fecha }}{% if m.herramientas %} · {{ m.herramientas|join:", " }}{% endif %}</div>{% endfor %}
+{% if conversacion.estado == 'escalada' %}<form method="post" action="{% url 'operador_chat_accion' conversacion.id 'responder' %}" class="pila">{% csrf_token %}<textarea name="mensaje" aria-label="Respuesta" placeholder="Escribe tu respuesta" maxlength="1000" required></textarea><button class="boton">Enviar respuesta</button></form>{% endif %}
+{% if conversacion.estado != 'cerrada' %}<form method="post" action="{% url 'operador_chat_accion' conversacion.id 'cerrar' %}">{% csrf_token %}<button class="boton secundario">Cerrar conversación</button></form>{% endif %}
+</section>{% endif %}
+</div>
+{% endblock %}

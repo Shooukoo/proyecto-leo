@@ -1,0 +1,16 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Usuarios y roles{% endblock %}{% block encabezado %}Usuarios y roles{% endblock %}
+{% block contenido %}
+<form class="fila" role="search" style="align-items:flex-end"><input name="search" value="{{ request.GET.search }}" aria-label="Buscar correo o nombre" placeholder="Buscar correo o nombre" style="flex:1;min-width:200px;width:auto">
+<div class="campo"><label for="fr">Rol</label><select id="fr" name="rol"><option value="">Todos</option>{% for v, t in roles %}<option value="{{ v }}"{% if request.GET.rol == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<div class="campo"><label for="fa">Activo</label><select id="fa" name="is_active"><option value="">Todos</option><option value="true"{% if request.GET.is_active == 'true' %} selected{% endif %}>Sí</option><option value="false"{% if request.GET.is_active == 'false' %} selected{% endif %}>No</option></select></div>
+<button class="boton secundario">Filtrar</button></form>
+<div class="tabla"><table><thead><tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col"><span class="suave">Acción</span></th></tr></thead><tbody>
+{% for u in pagina.resultados %}<tr><td>{{ u.id }}</td><td>{{ u.first_name }} {{ u.last_name }}</td><td>{{ u.email }}</td><td><code>{{ u.rol }}</code></td><td><span class="etiqueta{% if u.is_active %} activa{% endif %}">{% if u.is_active %}Activo{% else %}Inactivo{% endif %}</span></td><td><a href="{% url_con id=u.id %}">Editar<span class="suave"> #{{ u.id }}</span></a></td></tr>
+{% empty %}<tr><td colspan="6" class="suave">No hay usuarios con esos criterios.</td></tr>{% endfor %}</tbody></table></div>
+{% include "parciales/paginacion.html" %}
+<section class="tarjeta"><h2>{% if actual %}Editar {{ actual.email }}{% else %}Alta de usuario{% endif %}</h2>
+<form method="post" class="pila">{% csrf_token %}{% include "parciales/errores.html" %}<div class="rejilla">{% for campo in form %}{% include "parciales/campo.html" %}{% endfor %}</div>
+<span class="suave">Un cambio de rol aplica cuando se renueva la sesión de esa persona (hasta 30 minutos).</span>
+<div class="fila"><button class="boton">Guardar usuario</button>{% if actual %}<a class="boton secundario" href="{% url 'admin_usuarios' %}">Nuevo usuario</a>{% endif %}</div></form></section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<div class="acceso">
+<div class="portada"><div class="titulo" style="font-size:20px">paqueteria-ia</div><h1>Entregas de última milla, de principio a fin</h1><p style="margin:0;font-size:16px">Pedidos, rastreo, reparto y atención con asistente en una sola plataforma.</p></div>
+<div><main class="tarjeta">{% include "parciales/mensajes.html" %}{% block contenido %}{% endblock %}</main></div>
+</div>
+{% endblock %}

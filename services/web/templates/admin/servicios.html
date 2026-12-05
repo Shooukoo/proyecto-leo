@@ -1,0 +1,8 @@
+{% extends "base_panel.html" %}
+{% block titulo %}Servicios{% endblock %}{% block encabezado %}Servicios{% endblock %}
+{% block contenido %}
+<div class="rejilla chica">{% for s in servicios %}<section class="tarjeta"><div class="fila entre"><h2>{{ s.nombre }}</h2><span class="etiqueta {% if s.activo %}activa{% else %}alerta{% endif %}">{% if s.activo %}Activo{% else %}Sin respuesta{% endif %}</span></div>
+<div class="dato"><span>Puerto local</span><strong>{{ s.puerto }}</strong></div><div class="dato"><span>Datos</span><strong>{{ s.datos }}</strong></div><div class="dato"><span>Documentación</span><strong>/api/docs/</strong></div></section>{% endfor %}</div>
+<h2>Planeados</h2>
+<div class="rejilla chica">{% for p in planeados %}<section class="tarjeta"><div class="fila entre"><h2>{{ p }}</h2><span class="etiqueta alerta">Pendiente</span></div></section>{% endfor %}</div>
+{% endblock %}

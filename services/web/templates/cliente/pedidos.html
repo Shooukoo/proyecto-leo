@@ -1,0 +1,8 @@
+{% extends "base_movil.html" %}
+{% block titulo %}Mis pedidos{% endblock %}{% block encabezado %}Mis pedidos{% endblock %}
+{% block contenido %}
+{% for p in pagina.resultados %}<article class="tarjeta"><div class="fila entre"><strong>Pedido #{{ p.id }}</strong>{% include "parciales/estado.html" with valor=p.estado %}</div>
+<div class="suave">{{ p.destino_detalle.colonia }}, {{ p.destino_detalle.ciudad }}</div><div class="suave">Prioridad {{ p.prioridad }}</div><a href="{% url 'cliente_pedido' p.id %}">Ver historial<span class="suave"> del pedido #{{ p.id }}</span></a></article>
+{% empty %}<div class="tarjeta"><span class="suave">Todavía no tienes envíos.</span><a class="boton" href="{% url 'cliente_nuevo' %}">Solicitar un envío</a></div>{% endfor %}
+{% if pagina.paginas > 1 %}{% include "parciales/paginacion.html" %}{% endif %}
+{% endblock %}

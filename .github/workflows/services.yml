@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [auth, pedidos, tracking, chatbot]
+        service: [auth, pedidos, tracking, chatbot, web]
     defaults:
       run:
         working-directory: services/${{ matrix.service }}
@@ -52,5 +52,9 @@ jobs:
           PW=$(grep '^DEMO_PASSWORD=' .env | cut -d= -f2-)
           npx -y newman run postman/Entregable-2.postman_collection.json \
             -e postman/Entregable-2-local.postman_environment.json --env-var "demo_password=$PW"
+      - name: Humo de la web (login real contra auth)
+        run: |
+          PW=$(grep '^DEMO_PASSWORD=' .env | cut -d= -f2-)
+          python3 scripts/humo_web.py "$PW"
       - if: failure()
         run: docker compose logs --tail=100

@@ -1,0 +1,18 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Clientes{% endblock %}{% block encabezado %}Clientes{% endblock %}
+{% block contenido %}
+<form class="fila" role="search"><input name="search" value="{{ request.GET.search }}" aria-label="Buscar nombre, teléfono o correo" placeholder="Buscar nombre, teléfono o correo" style="flex:1;min-width:200px;width:auto"><button class="boton secundario">Buscar</button></form>
+<div class="tabla"><table><thead><tr><th scope="col">Nombre</th><th scope="col">Teléfono</th><th scope="col">Correo</th><th scope="col">ID de usuario</th><th scope="col">Direcciones</th><th scope="col"><span class="suave">Acción</span></th></tr></thead><tbody>
+{% for c in pagina.resultados %}<tr><td>{{ c.nombre }}</td><td>{{ c.telefono }}</td><td>{{ c.email|default:"—" }}</td><td>{% if c.usuario_id %}{{ c.usuario_id }}{% else %}<span class="etiqueta alerta">Sin vincular</span>{% endif %}</td><td>{{ c.direcciones|length }}</td><td><a href="{% url_con cliente=c.id %}">Editar<span class="suave"> {{ c.nombre }}</span></a></td></tr>
+{% empty %}<tr><td colspan="6" class="suave">No hay clientes.</td></tr>{% endfor %}</tbody></table></div>
+{% include "parciales/paginacion.html" %}
+<div class="rejilla">
+<section class="tarjeta"><h2>{% if ficha %}Editar {{ ficha.nombre }}{% else %}Alta de cliente{% endif %}</h2>
+<form method="post" class="pila">{% csrf_token %}<input type="hidden" name="accion" value="cliente">{% include "parciales/campos.html" with form=cliente_form %}<button class="boton">Guardar cliente</button></form>
+{% if ficha %}<a href="{% url 'operador_clientes' %}">Nuevo cliente</a>{% endif %}</section>
+<section class="tarjeta"><h2>Direcciones</h2>
+{% if ficha %}{% for d in ficha.direcciones %}<div>{{ d|direccion }} · C.P. {{ d.codigo_postal }}</div>{% empty %}<span class="suave">Sin direcciones.</span>{% endfor %}
+<form method="post" class="pila">{% csrf_token %}<input type="hidden" name="accion" value="direccion">{% include "parciales/campos.html" with form=direccion_form %}<button class="boton">Guardar dirección</button></form>
+{% else %}<span class="suave">Guarda o elige un cliente para ver y agregar sus direcciones.</span>{% endif %}</section>
+</div>
+{% endblock %}

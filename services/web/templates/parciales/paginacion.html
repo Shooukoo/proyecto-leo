@@ -1,0 +1,3 @@
+{% load formato %}<nav class="fila entre" aria-label="Paginación"><span class="suave">{{ pagina.total }} resultado{{ pagina.total|pluralize }} · página {{ pagina.actual }} de {{ pagina.paginas }}</span>
+<span class="fila">{% if pagina.anterior %}<a class="boton secundario" href="{% url_con page=pagina.anterior %}">Anterior</a>{% endif %}
+{% if pagina.siguiente %}<a class="boton secundario" href="{% url_con page=pagina.siguiente %}">Siguiente</a>{% endif %}</span></nav>

@@ -1,0 +1,14 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Indicadores{% endblock %}{% block encabezado %}Indicadores{% endblock %}
+{% block contenido %}
+<div class="rejilla chica">
+<div class="tarjeta"><span class="suave">Entregas exitosas</span><span class="cifra">{% if m.tasa_exito is not None %}{{ m.tasa_exito }}%{% else %}—{% endif %}</span><span class="suave">Entregados entre cerrados</span></div>
+<div class="tarjeta"><span class="suave">Tiempo promedio</span><span class="cifra">{% if m.horas_promedio_entrega is not None %}{{ m.horas_promedio_entrega }} h{% else %}—{% endif %}</span><span class="suave">De creado a entregado</span></div>
+<div class="tarjeta"><span class="suave">Pedidos en incidencia</span><span class="cifra">{{ m.por_estado.incidencia }}</span><span class="suave">Estado actual · {{ m.total }} pedidos en total</span></div>
+<div class="tarjeta"><span class="suave">Chats escalados</span><span class="cifra">{{ escaladas }}</span><span class="suave">Estado actual · {{ total_chats }} conversaciones</span></div>
+</div>
+<div class="rejilla">
+<section class="tarjeta"><h2>Pedidos por repartidor</h2>{% for f in por_repartidor %}<div class="barra"><span>{{ f.etiqueta }}</span><span class="pista" aria-hidden="true"><div class="relleno" style="width:{{ f.ancho }}%"></div></span><span>{{ f.total }}</span></div>{% empty %}<span class="suave">Sin pedidos asignados.</span>{% endfor %}</section>
+<section class="tarjeta"><h2>Pedidos por ciudad</h2>{% for f in por_ciudad %}<div class="barra"><span>{{ f.etiqueta }}</span><span class="pista" aria-hidden="true"><div class="relleno" style="width:{{ f.ancho }}%"></div></span><span>{{ f.total }}</span></div>{% empty %}<span class="suave">Sin pedidos.</span>{% endfor %}</section>
+</div>
+{% endblock %}
