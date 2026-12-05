@@ -35,7 +35,7 @@
 {% if ubicacion %}<div>{{ ubicacion.latitud }}, {{ ubicacion.longitud }} · {{ ubicacion.timestamp|fecha }}</div><a href="{{ ubicacion|mapa }}" target="_blank" rel="noopener noreferrer">Ver en el mapa</a>
 {% else %}<span class="suave">Sin ubicaciones registradas para este pedido.</span>{% endif %}</section>
 <section class="tarjeta evidencia"><h2>Eventos y evidencia</h2>
-{% for e in eventos %}<div class="pila"><div><strong>{{ e.tipo|capfirst }}</strong> <span class="suave">{{ e.timestamp|fecha }}</span></div>
+{% for e in eventos %}<div class="pila"><div><strong>{{ e.tipo|legible }}</strong> <span class="suave">{{ e.timestamp|fecha }}</span></div>
 {% if e.datos.motivo %}<div>Motivo: {{ e.datos.motivo }}</div>{% endif %}{% if e.datos.recibe %}<div>Recibió: {{ e.datos.recibe }}</div>{% endif %}{% if e.datos.comentario %}<div class="suave">{{ e.datos.comentario }}</div>{% endif %}
 {% if e.datos.latitud %}<a href="{{ e.datos|mapa }}" target="_blank" rel="noopener noreferrer">Lugar del registro</a>{% endif %}
 <div class="fila">{% if e.datos.foto %}<img src="{{ e.datos.foto }}" alt="Foto de evidencia">{% endif %}{% if e.datos.firma %}<img src="{{ e.datos.firma }}" alt="Firma de quien recibió">{% endif %}</div></div>

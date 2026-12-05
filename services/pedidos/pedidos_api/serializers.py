@@ -9,7 +9,7 @@ class AltaPorClienteMixin:
 
     def _es_cliente(self):
         request = self.context.get("request")
-        return bool(request and request.user.role == "cliente")
+        return getattr(getattr(request, "user", None), "role", None) == "cliente"
 
     def get_fields(self):
         fields = super().get_fields()

@@ -35,12 +35,23 @@ paths:
       operationId: conversaciones_list
       parameters:
       - in: query
+        name: desde
+        schema:
+          type: string
+          format: date
+      - in: query
         name: estado
         schema:
           type: string
           enum:
           - abierta
+          - cerrada
           - escalada
+      - in: query
+        name: hasta
+        schema:
+          type: string
+          format: date
       - in: query
         name: page
         schema:
@@ -73,6 +84,58 @@ paths:
         required: true
       tags:
       - conversaciones
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversacion'
+          description: ''
+  /api/conversaciones/{conversation_id}/cerrar/:
+    post:
+      operationId: conversaciones_cerrar_create
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - conversaciones
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversacion'
+          description: ''
+  /api/conversaciones/{conversation_id}/responder/:
+    post:
+      operationId: conversaciones_responder_create
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - conversaciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaAgente'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RespuestaAgente'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RespuestaAgente'
+        required: true
       security:
       - bearerAuth: []
       responses:
@@ -143,10 +206,12 @@ components:
       enum:
       - abierta
       - escalada
+      - cerrada
       type: string
       description: |-
         * `abierta` - abierta
         * `escalada` - escalada
+        * `cerrada` - cerrada
     Mensaje:
       type: object
       properties:
@@ -165,14 +230,24 @@ components:
       - rol
       - texto
       - timestamp
+    RespuestaAgente:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          maxLength: 1000
+      required:
+      - mensaje
     RolEnum:
       enum:
       - usuario
       - asistente
+      - agente
       type: string
       description: |-
         * `usuario` - usuario
         * `asistente` - asistente
+        * `agente` - agente
   securitySchemes:
     bearerAuth:
       type: http

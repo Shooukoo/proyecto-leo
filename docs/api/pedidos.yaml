@@ -7,8 +7,8 @@ paths:
   /api/clientes/:
     get:
       operationId: clientes_list
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - name: ordering
         required: false
@@ -47,8 +47,8 @@ paths:
           description: ''
     post:
       operationId: clientes_create
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       tags:
       - clientes
       requestBody:
@@ -75,8 +75,8 @@ paths:
   /api/clientes/{id}/:
     get:
       operationId: clientes_retrieve
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -97,8 +97,8 @@ paths:
           description: ''
     put:
       operationId: clientes_update
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -131,8 +131,8 @@ paths:
           description: ''
     patch:
       operationId: clientes_partial_update
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -164,8 +164,8 @@ paths:
           description: ''
     delete:
       operationId: clientes_destroy
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -180,11 +180,54 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/clientes/me/:
+    get:
+      operationId: clientes_me_retrieve
+      description: Ficha del cliente autenticado. POST la crea si no existe; nunca
+        la modifica.
+      tags:
+      - clientes
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cliente'
+          description: ''
+    post:
+      operationId: clientes_me_create
+      description: Ficha del cliente autenticado. POST la crea si no existe; nunca
+        la modifica.
+      tags:
+      - clientes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FichaPropia'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FichaPropia'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FichaPropia'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cliente'
+          description: ''
   /api/direcciones/:
     get:
       operationId: direcciones_list
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: query
         name: ciudad
@@ -239,8 +282,8 @@ paths:
           description: ''
     post:
       operationId: direcciones_create
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       tags:
       - direcciones
       requestBody:
@@ -267,8 +310,8 @@ paths:
   /api/direcciones/{id}/:
     get:
       operationId: direcciones_retrieve
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -289,8 +332,8 @@ paths:
           description: ''
     put:
       operationId: direcciones_update
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -323,8 +366,8 @@ paths:
           description: ''
     patch:
       operationId: direcciones_partial_update
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -356,8 +399,8 @@ paths:
           description: ''
     delete:
       operationId: direcciones_destroy
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -375,8 +418,8 @@ paths:
   /api/pedidos/:
     get:
       operationId: pedidos_list
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: query
         name: cliente
@@ -467,6 +510,10 @@ paths:
         description: Un término de búsqueda.
         schema:
           type: string
+      - in: query
+        name: sin_repartidor
+        schema:
+          type: boolean
       tags:
       - pedidos
       security:
@@ -480,8 +527,8 @@ paths:
           description: ''
     post:
       operationId: pedidos_create
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       tags:
       - pedidos
       requestBody:
@@ -508,8 +555,8 @@ paths:
   /api/pedidos/{id}/:
     get:
       operationId: pedidos_retrieve
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -530,8 +577,8 @@ paths:
           description: ''
     put:
       operationId: pedidos_update
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -564,8 +611,8 @@ paths:
           description: ''
     patch:
       operationId: pedidos_partial_update
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -597,8 +644,8 @@ paths:
           description: ''
     delete:
       operationId: pedidos_destroy
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -616,8 +663,8 @@ paths:
   /api/pedidos/{id}/cambiar-estado/:
     post:
       operationId: pedidos_cambiar_estado_create
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: path
         name: id
@@ -651,8 +698,8 @@ paths:
   /api/pedidos/{id}/historial/:
     get:
       operationId: pedidos_historial_list
-      description: El rol `cliente` solo ve lo que pertenece a su usuario; el resto
-        ve todo.
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
       parameters:
       - in: query
         name: cliente
@@ -737,6 +784,10 @@ paths:
         description: Un término de búsqueda.
         schema:
           type: string
+      - in: query
+        name: sin_repartidor
+        schema:
+          type: boolean
       tags:
       - pedidos
       security:
@@ -750,8 +801,88 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistorialEstado'
           description: ''
+  /api/pedidos/avisos/:
+    get:
+      operationId: pedidos_avisos_list
+      description: Últimos 30 cambios de estado de los pedidos visibles para el usuario.
+      tags:
+      - pedidos
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aviso'
+          description: ''
+  /api/pedidos/metricas/:
+    get:
+      operationId: pedidos_metricas_retrieve
+      description: '`cliente` solo ve lo suyo y `repartidor` lo asignado; gestión
+        ve todo.'
+      parameters:
+      - in: query
+        name: ciudad
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: desde
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: hasta
+        schema:
+          type: string
+          format: date
+      tags:
+      - pedidos
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
 components:
   schemas:
+    Aviso:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        pedido:
+          type: integer
+        folio:
+          type: string
+          format: uuid
+          readOnly: true
+        estado_anterior:
+          $ref: '#/components/schemas/EstadoEnum'
+        estado_nuevo:
+          $ref: '#/components/schemas/EstadoEnum'
+        comentario:
+          type: string
+          maxLength: 255
+        fecha:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - estado_anterior
+      - estado_nuevo
+      - fecha
+      - folio
+      - id
+      - pedido
     CambioEstado:
       type: object
       properties:
@@ -806,6 +937,8 @@ components:
       - telefono
     Direccion:
       type: object
+      description: Cuando escribe un rol `cliente`, la ficha sale de su token y no
+        del cuerpo.
       properties:
         id:
           type: integer
@@ -850,6 +983,45 @@ components:
       - colonia
       - id
       - numero
+    DireccionDetalle:
+      type: object
+      properties:
+        calle:
+          type: string
+          maxLength: 150
+        numero:
+          type: string
+          maxLength: 20
+        colonia:
+          type: string
+          maxLength: 100
+        ciudad:
+          type: string
+          maxLength: 100
+        estado:
+          type: string
+          maxLength: 100
+        codigo_postal:
+          type: string
+          maxLength: 5
+        referencias:
+          type: string
+        latitud:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitud:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+      required:
+      - calle
+      - ciudad
+      - codigo_postal
+      - colonia
+      - numero
     EstadoEnum:
       enum:
       - creado
@@ -864,6 +1036,18 @@ components:
         * `entregado` - Entregado
         * `incidencia` - Incidencia
         * `devuelto` - Devuelto
+    FichaPropia:
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 120
+        telefono:
+          type: string
+          maxLength: 20
+      required:
+      - nombre
+      - telefono
     HistorialEstado:
       type: object
       properties:
@@ -1002,6 +1186,8 @@ components:
           readOnly: true
     PatchedDireccion:
       type: object
+      description: Cuando escribe un rol `cliente`, la ficha sale de su token y no
+        del cuerpo.
       properties:
         id:
           type: integer
@@ -1040,9 +1226,26 @@ components:
           type: integer
     PatchedPedido:
       type: object
+      description: Cuando escribe un rol `cliente`, la ficha sale de su token y no
+        del cuerpo.
       properties:
         id:
           type: integer
+          readOnly: true
+        cliente_nombre:
+          type: string
+          readOnly: true
+        origen_detalle:
+          allOf:
+          - $ref: '#/components/schemas/DireccionDetalle'
+          readOnly: true
+        destino_detalle:
+          allOf:
+          - $ref: '#/components/schemas/DireccionDetalle'
+          readOnly: true
+        recibe:
+          allOf:
+          - $ref: '#/components/schemas/Recibe'
           readOnly: true
         folio:
           type: string
@@ -1051,6 +1254,12 @@ components:
         descripcion:
           type: string
           maxLength: 255
+        destinatario_nombre:
+          type: string
+          maxLength: 120
+        destinatario_telefono:
+          type: string
+          maxLength: 20
         peso_kg:
           type: string
           format: decimal
@@ -1092,9 +1301,26 @@ components:
           type: integer
     Pedido:
       type: object
+      description: Cuando escribe un rol `cliente`, la ficha sale de su token y no
+        del cuerpo.
       properties:
         id:
           type: integer
+          readOnly: true
+        cliente_nombre:
+          type: string
+          readOnly: true
+        origen_detalle:
+          allOf:
+          - $ref: '#/components/schemas/DireccionDetalle'
+          readOnly: true
+        destino_detalle:
+          allOf:
+          - $ref: '#/components/schemas/DireccionDetalle'
+          readOnly: true
+        recibe:
+          allOf:
+          - $ref: '#/components/schemas/Recibe'
           readOnly: true
         folio:
           type: string
@@ -1103,6 +1329,12 @@ components:
         descripcion:
           type: string
           maxLength: 255
+        destinatario_nombre:
+          type: string
+          maxLength: 120
+        destinatario_telefono:
+          type: string
+          maxLength: 20
         peso_kg:
           type: string
           format: decimal
@@ -1145,13 +1377,17 @@ components:
       required:
       - actualizado
       - cliente
+      - cliente_nombre
       - creado
+      - destino_detalle
       - direccion_destino
       - direccion_origen
       - estado
       - folio
       - id
+      - origen_detalle
       - peso_kg
+      - recibe
     PrioridadEnum:
       enum:
       - baja
@@ -1164,6 +1400,16 @@ components:
         * `normal` - Normal
         * `alta` - Alta
         * `urgente` - Urgente
+    Recibe:
+      type: object
+      properties:
+        nombre:
+          type: string
+        telefono:
+          type: string
+      required:
+      - nombre
+      - telefono
   securitySchemes:
     bearerAuth:
       type: http

@@ -60,10 +60,19 @@ def registro(request):
 
 @require_POST
 def salir(request):
-    if request.session.get("refresh"):
+    api = Api(request)
+    for _ in range(2):
+        refresh = request.session.get("refresh")
+        if not refresh:
+            break
         try:
-            Api(request).post("auth", "/api/auth/logout/", {"refresh": request.session["refresh"]})
-        except (ApiError, SesionExpirada):
-            pass  # el refresh ya no sirve o auth no responde: se cierra la sesión local igual
+            api.post("auth", "/api/auth/logout/", {"refresh": refresh})
+            break
+        except SesionExpirada:
+            break
+        except ApiError:
+            # Si el access estaba vencido, el refresh rotó a media llamada: se invalida el nuevo.
+            if request.session.get("refresh") == refresh:
+                break
     request.session.flush()
     return redirect("entrar")

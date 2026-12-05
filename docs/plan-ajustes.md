@@ -1,4 +1,6 @@
-# Plan de ajustes (propuesta, sin implementar)
+# Plan de ajustes (aplicado en la primera versión)
+
+> Estado: 1, 2 y 4 aplicados. En 3, pedidos limita la **lectura** del repartidor a lo asignado (decisión D1), lo que hace innecesario el cambio en chatbot. El 5 (CORS) no hace falta: `services/web` llama a las APIs desde el servidor.
 
 Base: `docs/contexto-diseno.md` y el código en el commit `27fb1`.
 

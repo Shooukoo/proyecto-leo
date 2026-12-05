@@ -96,7 +96,7 @@ def reportes(request):
     form = FiltroReporteForm(request.GET or None)
     elegido = request.GET.get("reporte")
     contexto = {"form": form, "reportes": REPORTES, "elegido": REPORTES.get(elegido)}
-    if elegido in REPORTES and (not request.GET or not form.errors):
+    if elegido in REPORTES and not form.errors:
         columnas, filas = _tabla(request.api, elegido, form.params())
         if request.GET.get("formato") == "csv":
             respuesta = HttpResponse(content_type="text/csv; charset=utf-8")

@@ -1,5 +1,7 @@
 # Contexto para diseño de pantallas: estado real del proyecto
 
+> **Documento histórico:** describe el estado previo a la primera versión. Desde entonces existen `services/web`, el alcance del repartidor, `clientes/me`, avisos, métricas, respuesta y cierre de chats y evidencia en imagen. Ver `README.md` y `docs/api/`.
+
 Sacado del código fuente en el commit `27fb1`. La sección 6 compara contra el `README.md`. No se ejecutaron los servicios para elaborar este documento.
 
 Existen 4 servicios (solo API REST): `auth`, `pedidos`, `tracking` y `chatbot`.

@@ -24,6 +24,11 @@ def estado(valor):
 
 
 @register.filter
+def legible(valor):
+    return str(valor or "").replace("_", " ").capitalize()
+
+
+@register.filter
 def direccion(valor):
     return dominio.texto_direccion(valor) if valor else "—"
 

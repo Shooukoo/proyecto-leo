@@ -23,7 +23,7 @@ PLANEADOS = ["API Gateway", "Redis pub/sub", "Rutas (OR-Tools)", "Reparto", "Not
 def usuarios(request):
     api = request.api
     elegido = request.GET.get("id", "")
-    actual = api.get("auth", f"/api/users/{int(elegido)}/") if elegido.isdigit() else None
+    actual = api.get("auth", f"/api/users/{int(elegido)}/") if elegido.isdecimal() else None
     form = UsuarioForm(request.POST or None, initial=actual)
     if form.is_valid():
         datos = dict(form.cleaned_data)

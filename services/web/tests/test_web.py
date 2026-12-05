@@ -230,3 +230,18 @@ def test_orden_de_ruta():
         ]
     )
     assert [x["id"] for x in ruta] == [2, 4, 6, 5, 3, 1]
+
+
+def test_salir_con_access_vencido_invalida_el_refresh_rotado(entrar, backend):
+    sesion = entrar("operador")
+    backend.fijas["POST", "/api/auth/logout/"] = [
+        Respuesta(401, {}),
+        Respuesta(400, {"refresh": "Token inválido."}),
+        Respuesta(204),
+    ]
+    backend.fijas["POST", "/api/auth/refresh/"] = [
+        Respuesta(200, {"access": token("operador"), "refresh": "r2"})
+    ]
+    sesion.post("/salir/")
+    assert backend.llamadas[-1][2] == {"refresh": "r2"}
+    assert "usuario" not in sesion.session

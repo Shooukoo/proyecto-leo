@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `paqueteria-ia`: last-mile logistics platform for a Mexican parcel company (semester academic project). Code, identifiers, comments, API messages and docs are in **Spanish**. Commits follow Conventional Commits, with Spanish descriptions.
 
-The README describes the target system. Only four services exist today: `auth`, `pedidos`, `tracking`, `chatbot`. API gateway, Redis pub/sub, routing (OR-Tools), delivery, notifications, reports and the admin panel are not implemented. The README mentions a `develop` branch (Git Flow), but the repo currently has only `main`.
+The README describes the target system. Four API services exist (`auth`, `pedidos`, `tracking`, `chatbot`) plus `web`, the HTML frontend. API gateway, Redis pub/sub, routing (OR-Tools), the delivery service and push/WhatsApp notifications are not implemented (`web` covers notices, metrics, reports and route ordering in a simple form). The README mentions a `develop` branch (Git Flow), but the repo currently has only `main`.
 
 ## Commands
 
@@ -14,11 +14,11 @@ Full stack (from the repo root):
 
 ```sh
 cp .env.example .env                                   # replace the CHANGE_ME values
-docker compose up --build -d --wait                    # 4 services + 2 PostgreSQL + MongoDB
+docker compose up --build -d --wait                    # web + 4 services + 2 PostgreSQL + MongoDB
 docker compose exec auth python manage.py seed_demo    # one user per role, password = DEMO_PASSWORD
 ```
 
-Ports: auth 8001, pedidos 8002, tracking 8003, chatbot 8004. Each serves `/health/`, `/api/docs/` (Swagger) and `/api/schema/`.
+Ports: web 8000, auth 8001, pedidos 8002, tracking 8003, chatbot 8004. All serve `/health/`; the APIs also serve `/api/docs/` (Swagger) and `/api/schema/`.
 
 Per service (each is an independent project; run from `services/<service>/`):
 
@@ -33,6 +33,7 @@ ruff check . && black --check . && isort --check .           # lint, as CI runs 
 From the repo root:
 
 ```sh
+python3 scripts/humo_web.py <DEMO_PASSWORD>             # log in as each role against the running stack
 PYTHON=python scripts/export_openapi.sh    # regenerate docs/api/*.yaml; needs every service's deps in that interpreter
 npx newman run postman/Entregable-2.postman_collection.json \
   -e postman/Entregable-2-local.postman_environment.json --env-var "demo_password=<DEMO_PASSWORD>"
@@ -50,6 +51,7 @@ Monorepo of Django + DRF microservices under `services/`. Each has its own Docke
 | pedidos | PostgreSQL | Django ORM, `ModelViewSet`s |
 | tracking | MongoDB | `pymongo` directly: `Repository` in `mongo.py`, generic `MongoViewSet` in `views.py` |
 | chatbot | MongoDB | `pymongo` directly, plain `APIView`s |
+| web | none | Django views + templates; calls the APIs with `requests` |
 
 The Mongo services set `DATABASES = {}` and have no Django models or `contrib.auth`; their tests swap the client for `mongomock`. Services never read each other's databases; cross-service references are plain integer ids (`usuario_id`, `repartidor_id`, `pedido_id`).
 
@@ -58,7 +60,7 @@ The Mongo services set `DATABASES = {}` and have no Django models or `contrib.au
 - `auth` signs HS256 JWTs with `JWT_SIGNING_KEY`, adding `email` and `role` claims (`TokenConRolSerializer`). The other services validate locally with the same key, with no call to `auth`, and build a lightweight `TokenUser` from the claims.
 - `authentication.py` is **copied** in `pedidos`, `tracking` and `chatbot` (they differ only in the OpenAPI `target_class`). Apply fixes to all three.
 - Roles: `cliente`, `repartidor`, `operador`, `gerente`, `admin_sistema`. Role sets are redeclared in each service's `permissions.py` / `views.py`.
-- Row scoping: in pedidos, `AlcanceClienteMixin` limits `cliente` to its own records (via `Cliente.usuario_id`). In tracking, a `repartidor` can only write under its own id. In chatbot, non-staff only see their own conversations.
+- Row scoping: in pedidos, `AlcanceClienteMixin` limits `cliente` to its own records (via `Cliente.usuario_id`) and `repartidor` to assigned orders (no access to clientes/direcciones; orders carry nested read-only address and recipient data). A `cliente` may create its own ficha (`clientes/me/`), addresses and orders. In tracking, a `repartidor` reads and writes only its own records. In chatbot, non-staff only see their own conversations.
 
 ### Pedidos lifecycle
 
@@ -73,6 +75,10 @@ The Mongo services set `DATABASES = {}` and have no Django models or `contrib.au
 - A tool is registered in `HERRAMIENTAS` and `DECLARACIONES` (`escalar_a_humano` is handled inside `Ejecutor`). `MockProvider` needs its own rule to reach a new tool.
 - A provider exception escalates the conversation to a human. Escalated conversations no longer call the LLM.
 - `LLM_TIMEOUT_SECONDS` must stay below the gunicorn `--timeout` in the chatbot Dockerfile.
+
+### Web
+
+`services/web` has no database: JWTs live in a signed-cookie session. All HTTP goes through `web_app/api.py` (token refresh, error mapping); `middleware.py` turns unhandled API errors into pages. Views are split by role under `web_app/views/`, guarded by `requiere_rol`; the APIs remain the real authorization. `dominio.TRANSICIONES` mirrors `Pedido.TRANSICIONES`. Tests replace `requests.request` with the fake `Backend` in `tests/conftest.py`, so an API response shape change must be reflected there. UI design: artifact "Plataforma paqueteria-ia".
 
 ## Configuration
 

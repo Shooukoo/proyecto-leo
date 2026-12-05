@@ -140,7 +140,7 @@ def pedido_asignar(request, pk):
 def clientes(request):
     api = request.api
     elegido = request.GET.get("cliente", "")
-    ficha = api.get("pedidos", f"/api/clientes/{int(elegido)}/") if elegido.isdigit() else None
+    ficha = api.get("pedidos", f"/api/clientes/{int(elegido)}/") if elegido.isdecimal() else None
     accion = request.POST.get("accion")
     cliente_form = ClienteForm(request.POST if accion == "cliente" else None, initial=ficha)
     direccion_form = DireccionForm(request.POST if accion == "direccion" else None)

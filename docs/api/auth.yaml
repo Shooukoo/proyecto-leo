@@ -151,13 +151,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TokenRefresh'
+              $ref: '#/components/schemas/RefreshConRol'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/TokenRefresh'
+              $ref: '#/components/schemas/RefreshConRol'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/TokenRefresh'
+              $ref: '#/components/schemas/RefreshConRol'
         required: true
       security:
       - {}
@@ -166,7 +166,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenRefresh'
+                $ref: '#/components/schemas/RefreshConRol'
           description: ''
   /api/auth/register/:
     post:
@@ -378,6 +378,46 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/users/repartidores/:
+    get:
+      operationId: users_repartidores_list
+      description: Repartidores activos, para que gestión pueda asignar pedidos.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRepartidorList'
+          description: ''
 components:
   schemas:
     CambioPassword:
@@ -399,6 +439,29 @@ components:
           type: string
       required:
       - refresh
+    PaginatedRepartidorList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Repartidor'
     PaginatedUsuarioAdminList:
       type: object
       required:
@@ -508,6 +571,17 @@ components:
       - email
       - id
       - rol
+    RefreshConRol:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
     Registro:
       type: object
       description: 'Registro público: siempre crea usuarios con rol cliente.'
@@ -537,6 +611,30 @@ components:
       - email
       - id
       - password
+    Repartidor:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          title: Nombre
+          maxLength: 150
+        last_name:
+          type: string
+          title: Apellido
+          maxLength: 150
+        telefono:
+          type: string
+          maxLength: 20
+      required:
+      - email
+      - id
     RolEnum:
       enum:
       - cliente
@@ -565,17 +663,6 @@ components:
       required:
       - email
       - password
-    TokenRefresh:
-      type: object
-      properties:
-        access:
-          type: string
-          readOnly: true
-        refresh:
-          type: string
-      required:
-      - access
-      - refresh
     UsuarioAdmin:
       type: object
       description: Alta/edición por el administrador del sistema (puede fijar rol).

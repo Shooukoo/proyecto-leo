@@ -4,6 +4,7 @@
 set -eu
 PYTHON="${PYTHON:-python}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# `web` no tiene API.
 for svc in auth pedidos tracking chatbot; do
   (cd "$ROOT/services/$svc" && USE_SQLITE=true "$PYTHON" manage.py spectacular --validate \
     --file "$ROOT/docs/api/$svc.yaml")

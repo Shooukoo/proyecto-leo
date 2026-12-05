@@ -242,7 +242,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set(\"repartidor_token\", pm.response.json().access);"
+                  "pm.collectionVariables.set(\"repartidor_token\", pm.response.json().access);",
+                  "pm.collectionVariables.set(\"repartidor_user_id\", pm.response.json().user.id);"
                 ]
               }
             }
@@ -661,6 +662,55 @@
           ]
         },
         {
+          "name": "Usuarios: listar repartidores (operador)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operador_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/users/repartidores/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"incluye al repartidor demo\", () => pm.expect(pm.response.json().results.map(u => u.id)).to.include(Number(pm.collectionVariables.get(\"repartidor_user_id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuarios: repartidores como cliente → 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cliente_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/users/repartidores/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Usuarios: crear (admin)",
           "request": {
             "method": "POST",
@@ -827,7 +877,7 @@
       "description": "",
       "item": [
         {
-          "name": "Clientes: crear (ligado al usuario cliente)",
+          "name": "Clientes: mi ficha, crear o recuperar (cliente)",
           "request": {
             "method": "POST",
             "header": [
@@ -837,13 +887,13 @@
               },
               {
                 "key": "Authorization",
-                "value": "Bearer {{operador_token}}"
+                "value": "Bearer {{cliente_token}}"
               }
             ],
-            "url": "{{pedidos_url}}/api/clientes/",
+            "url": "{{pedidos_url}}/api/clientes/me/",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Cliente Demo\",\n  \"telefono\": \"4431112233\",\n  \"email\": \"cliente@paqueteria.test\",\n  \"usuario_id\": \"{{cliente_user_id}}\"\n}",
+              "raw": "{\n  \"nombre\": \"Cliente Demo\",\n  \"telefono\": \"4431112233\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -857,8 +907,33 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"cliente_id\", pm.response.json().id);"
+                  "pm.test(\"status 200 o 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.collectionVariables.set(\"cliente_id\", pm.response.json().id);",
+                  "pm.test(\"ligada al usuario\", () => pm.expect(pm.response.json().usuario_id).to.eql(Number(pm.collectionVariables.get(\"cliente_user_id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clientes: ver mi ficha",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cliente_token}}"
+              }
+            ],
+            "url": "{{pedidos_url}}/api/clientes/me/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -1240,7 +1315,7 @@
             "url": "{{pedidos_url}}/api/pedidos/",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cliente\": \"{{cliente_id}}\",\n  \"direccion_origen\": \"{{dir_origen}}\",\n  \"direccion_destino\": \"{{dir_destino}}\",\n  \"descripcion\": \"Caja mediana\",\n  \"peso_kg\": \"2.50\",\n  \"prioridad\": \"alta\"\n}",
+              "raw": "{\n  \"cliente\": \"{{cliente_id}}\",\n  \"direccion_origen\": \"{{dir_origen}}\",\n  \"direccion_destino\": \"{{dir_destino}}\",\n  \"descripcion\": \"Caja mediana\",\n  \"peso_kg\": \"2.50\",\n  \"prioridad\": \"alta\",\n  \"repartidor_id\": {{repartidor_user_id}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1562,6 +1637,43 @@
           ]
         },
         {
+          "name": "Pedidos: repartidor no toca uno sin asignar → 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{repartidor_token}}"
+              }
+            ],
+            "url": "{{pedidos_url}}/api/pedidos/{{pedido_cod_id}}/cambiar-estado/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"en_ruta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Pedidos: historial de estados",
           "request": {
             "method": "GET",
@@ -1612,7 +1724,44 @@
           ]
         },
         {
-          "name": "Pedidos: cliente no puede crear → 403",
+          "name": "Pedidos: cliente no puede editar → 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cliente_token}}"
+              }
+            ],
+            "url": "{{pedidos_url}}/api/pedidos/{{pedido_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pedidos: cliente solicita un envío",
           "request": {
             "method": "POST",
             "header": [
@@ -1628,13 +1777,88 @@
             "url": "{{pedidos_url}}/api/pedidos/",
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"direccion_origen\": {{dir_origen}},\n  \"direccion_destino\": {{dir_destino}},\n  \"peso_kg\": \"1.00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"sin repartidor\", () => pm.expect(pm.response.json().repartidor_id).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pedidos: avisos del cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cliente_token}}"
+              }
+            ],
+            "url": "{{pedidos_url}}/api/pedidos/avisos/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"es lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pedidos: métricas (operador)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operador_token}}"
+              }
+            ],
+            "url": "{{pedidos_url}}/api/pedidos/metricas/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"incluye por_estado\", () => pm.expect(pm.response.json()).to.have.property(\"por_estado\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pedidos: métricas como cliente → 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cliente_token}}"
+              }
+            ],
+            "url": "{{pedidos_url}}/api/pedidos/metricas/"
           },
           "event": [
             {
@@ -2060,6 +2284,30 @@
               }
             ],
             "url": "{{tracking_url}}/api/ubicaciones/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubicaciones: repartidor no lee las de otro → 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{repartidor_token}}"
+              }
+            ],
+            "url": "{{tracking_url}}/api/ubicaciones/?repartidor_id=999999"
           },
           "event": [
             {
@@ -2544,7 +2792,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"escalado\", () => pm.expect(pm.response.json().escalado).to.eql(true));"
+                  "pm.test(\"escalado\", () => pm.expect(pm.response.json().escalado).to.eql(true));",
+                  "pm.collectionVariables.set(\"conversacion_escalada\", pm.response.json().conversation_id);"
                 ]
               }
             }
@@ -2620,6 +2869,92 @@
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"hay escaladas\", () => pm.expect(pm.response.json().count).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conversaciones: responder (operador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operador_token}}"
+              }
+            ],
+            "url": "{{chatbot_url}}/api/conversaciones/{{conversacion_escalada}}/responder/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mensaje\": \"Hola, te atiende un operador\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conversaciones: cerrar como cliente → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cliente_token}}"
+              }
+            ],
+            "url": "{{chatbot_url}}/api/conversaciones/{{conversacion_escalada}}/cerrar/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conversaciones: cerrar (operador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operador_token}}"
+              }
+            ],
+            "url": "{{chatbot_url}}/api/conversaciones/{{conversacion_escalada}}/cerrar/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"cerrada\", () => pm.expect(pm.response.json().estado).to.eql(\"cerrada\"));"
                 ]
               }
             }
