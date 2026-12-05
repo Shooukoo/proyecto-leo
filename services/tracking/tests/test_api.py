@@ -120,3 +120,27 @@ def test_eventos_esquema_flexible_y_validacion(repartidor):
     assert ok.status_code == 201
     assert repartidor.post(EVT, {"tipo": "otro", "pedido_id": 5}, format="json").status_code == 400
     assert repartidor.get(EVT, {"pedido_id": 5, "tipo": "incidencia"}).json()["count"] == 1
+
+
+def test_repartidor_solo_lee_y_modifica_lo_suyo(operador, repartidor):
+    ajeno = operador.post(UBI, {**PUNTO, "repartidor_id": 3, "pedido_id": 9}, format="json")
+    mio = repartidor.post(UBI, PUNTO, format="json").json()["id"]
+    assert [d["id"] for d in repartidor.get(UBI).json()["results"]] == [mio]
+    assert repartidor.get(UBI, {"repartidor_id": 3}).status_code == 403
+    assert repartidor.get(f"{UBI}{ajeno.json()['id']}/").status_code == 403
+    assert repartidor.get(UBI + "ultima/", {"pedido_id": 9}).status_code == 404
+    cambiado = repartidor.patch(f"{UBI}{mio}/", {"repartidor_id": 3}, format="json")
+    assert cambiado.json()["repartidor_id"] == 7
+    operador.post(EVT, {"tipo": "nota", "pedido_id": 9, "repartidor_id": 3}, format="json")
+    assert repartidor.get(EVT).json()["count"] == 0
+
+
+def test_evidencia_solo_imagenes_de_tamano_acotado(repartidor):
+    def entrega(datos):
+        cuerpo = {"tipo": "entrega", "pedido_id": 1, "datos": datos}
+        return repartidor.post(EVT, cuerpo, format="json").status_code
+
+    assert entrega({"foto": "data:image/jpeg;base64,AAAA", "recibe": "Eva"}) == 201
+    assert entrega({"firma": "javascript:alert(1)"}) == 400
+    assert entrega({"foto": "data:image/svg+xml;base64,AAAA"}) == 400
+    assert entrega({"foto": "data:image/png;base64," + "A" * 1_500_000}) == 400

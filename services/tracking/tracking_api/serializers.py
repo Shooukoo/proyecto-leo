@@ -4,6 +4,9 @@ from django.utils import timezone
 from rest_framework import serializers
 
 TIPOS_EVENTO = ["inicio_ruta", "parada", "entrega", "incidencia", "foto", "firma", "nota"]
+PREFIJOS_IMAGEN = ("data:image/jpeg;base64,", "data:image/png;base64,")
+# shortcut: la imagen vive en el documento Mongo; pasar a almacenamiento de objetos si crece.
+MAX_IMAGEN = 1_500_000  # caracteres base64, ~1.1 MB de imagen
 
 
 class UbicacionSerializer(serializers.Serializer):
@@ -37,6 +40,14 @@ class EventoSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         datos = attrs.get("datos", {})
+        for campo in ("foto", "firma"):
+            valor = datos.get(campo)
+            if valor is None:
+                continue
+            if not (isinstance(valor, str) and valor.startswith(PREFIJOS_IMAGEN)):
+                raise serializers.ValidationError({"datos": f"{campo} debe ser JPEG o PNG base64."})
+            if len(valor) > MAX_IMAGEN:
+                raise serializers.ValidationError({"datos": f"{campo} es demasiado grande."})
         if attrs.get("tipo") == "incidencia" and not datos.get("motivo"):
             raise serializers.ValidationError({"datos": "Las incidencias requieren datos.motivo."})
         return attrs

@@ -105,3 +105,28 @@ def test_fallo_del_proveedor_escala(monkeypatch):
     monkeypatch.setattr("chatbot_api.llm.get_provider", lambda: Roto())
     data = cliente_api().post(CHAT, {"mensaje": "hola"}, format="json").json()
     assert data["escalado"] is True
+
+
+def test_agente_responde_y_cierra_una_conversacion_escalada():
+    cliente, operador = cliente_api(), cliente_api("operador", user_id=1)
+    cid = cliente.post(CHAT, {"mensaje": "hola"}, format="json").json()["conversation_id"]
+    base = f"/api/conversaciones/{cid}/"
+    assert operador.post(base + "responder/", {"mensaje": "x"}, format="json").status_code == 400
+    cliente.post(CHAT, {"mensaje": "quiero un humano", "conversation_id": cid}, format="json")
+    assert cliente.post(base + "responder/", {"mensaje": "x"}, format="json").status_code == 403
+    assert cliente.post(base + "cerrar/").status_code == 403
+    resp = operador.post(base + "responder/", {"mensaje": "Soy Ana"}, format="json")
+    assert resp.status_code == 200 and resp.json()["mensajes"][-1]["rol"] == "agente"
+    assert operador.post(base + "cerrar/").json()["estado"] == "cerrada"
+    assert operador.post(base + "cerrar/").status_code == 400
+    tarde = cliente.post(CHAT, {"mensaje": "sigo", "conversation_id": cid}, format="json")
+    assert tarde.status_code == 400
+
+
+def test_lista_de_conversaciones_filtra_por_fecha():
+    api = cliente_api()
+    api.post(CHAT, {"mensaje": "hola"}, format="json")
+    lista = "/api/conversaciones/"
+    assert api.get(lista, {"desde": "2020-01-01"}).json()["count"] == 1
+    assert api.get(lista, {"hasta": "2020-01-01"}).json()["count"] == 0
+    assert api.get(lista, {"desde": "mal"}).status_code == 400

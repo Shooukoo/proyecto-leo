@@ -62,6 +62,9 @@ class MongoViewSet(viewsets.ViewSet):
             valor = _int_param(request, campo)
             if valor is not None:
                 filtro[campo] = valor
+        if request.user.role == "repartidor":
+            if filtro.setdefault("repartidor_id", request.user.id) != request.user.id:
+                raise PermissionDenied("Solo puedes consultar tus propios registros.")
         desde, hasta = _fecha_param(request, "desde"), _fecha_param(request, "hasta")
         if desde or hasta:
             filtro["timestamp"] = {
@@ -93,7 +96,7 @@ class MongoViewSet(viewsets.ViewSet):
 
     def _verificar_propiedad(self, request, doc):
         if request.user.role == "repartidor" and doc.get("repartidor_id") != request.user.id:
-            raise PermissionDenied("Solo puedes modificar tus propios registros.")
+            raise PermissionDenied("Solo puedes acceder a tus propios registros.")
 
     # --- acciones CRUD ---
     @extend_schema(parameters=PAGE_PARAMS)
@@ -112,7 +115,9 @@ class MongoViewSet(viewsets.ViewSet):
         return Response(self.repo.create(data), status=status.HTTP_201_CREATED)
 
     def retrieve(self, request, pk=None):
-        return Response(self._obtener_o_404(pk))
+        doc = self._obtener_o_404(pk)
+        self._verificar_propiedad(request, doc)
+        return Response(doc)
 
     def update(self, request, pk=None, partial=False):
         doc = self._obtener_o_404(pk)
@@ -121,6 +126,8 @@ class MongoViewSet(viewsets.ViewSet):
         serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
         if partial:
+            if request.user.role == "repartidor":
+                data.pop("repartidor_id", None)
             nuevo = self.repo.update(pk, data)
         else:
             data = self._preparar(request, data)

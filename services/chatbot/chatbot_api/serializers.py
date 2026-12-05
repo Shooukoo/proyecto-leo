@@ -14,7 +14,7 @@ class ChatSalidaSerializer(serializers.Serializer):
 
 
 class MensajeSerializer(serializers.Serializer):
-    rol = serializers.ChoiceField(choices=["usuario", "asistente"])
+    rol = serializers.ChoiceField(choices=["usuario", "asistente", "agente"])
     texto = serializers.CharField()
     herramientas = serializers.ListField(child=serializers.CharField(), required=False)
     timestamp = serializers.DateTimeField()
@@ -23,7 +23,16 @@ class MensajeSerializer(serializers.Serializer):
 class ConversacionSerializer(serializers.Serializer):
     id = serializers.CharField()
     usuario_id = serializers.IntegerField()
-    estado = serializers.ChoiceField(choices=["abierta", "escalada"])
+    estado = serializers.ChoiceField(choices=["abierta", "escalada", "cerrada"])
     mensajes = MensajeSerializer(many=True)
     creado = serializers.DateTimeField()
     actualizado = serializers.DateTimeField()
+
+
+class RespuestaAgenteSerializer(serializers.Serializer):
+    mensaje = serializers.CharField(max_length=1000, trim_whitespace=True)
+
+
+class FiltroConversacionesSerializer(serializers.Serializer):
+    desde = serializers.DateField(required=False)
+    hasta = serializers.DateField(required=False)
