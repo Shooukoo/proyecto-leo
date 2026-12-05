@@ -1,18 +1,21 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .models import User
-from .permissions import EsAdminSistema
+from .models import Rol, User
+from .permissions import EsAdminSistema, EsGestion
 from .serializers import (
     CambioPasswordSerializer,
     LogoutSerializer,
     PerfilSerializer,
+    RefreshConRolSerializer,
     RegistroSerializer,
+    RepartidorSerializer,
     TokenConRolSerializer,
     UserSerializer,
     UsuarioAdminSerializer,
@@ -41,7 +44,7 @@ class LoginView(Publica, TokenObtainPairView):
 
 
 class RefreshView(Publica, TokenRefreshView):
-    pass
+    serializer_class = RefreshConRolSerializer
 
 
 class LogoutView(APIView):
@@ -80,3 +83,17 @@ class UsuarioViewSet(viewsets.ModelViewSet):
     filterset_fields = ["rol", "is_active"]
     search_fields = ["email", "first_name", "last_name"]
     ordering_fields = ["email", "date_joined"]
+
+    @extend_schema(responses=RepartidorSerializer(many=True))
+    @action(
+        detail=False,
+        permission_classes=[EsGestion],
+        serializer_class=RepartidorSerializer,
+        filterset_fields=[],
+        ordering_fields=["email", "first_name"],
+    )
+    def repartidores(self, request):
+        """Repartidores activos, para que gestión pueda asignar pedidos."""
+        qs = User.objects.filter(rol=Rol.REPARTIDOR, is_active=True).order_by("email")
+        pagina = self.paginate_queryset(self.filter_queryset(qs))
+        return self.get_paginated_response(self.get_serializer(pagina, many=True).data)

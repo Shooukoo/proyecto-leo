@@ -120,3 +120,40 @@ def test_admin_crea_repartidor_filtra_y_desactiva(api_admin):
         "/api/auth/login/", {"email": "rep@example.com", "password": PASSWORD}, format="json"
     )
     assert inactivo.status_code == 401
+
+
+@pytest.mark.django_db
+def test_refresh_usa_el_rol_actual_y_rechaza_cuentas_borradas_o_inactivas(api, usuario):
+    refresh = login(api, usuario.email).json()["refresh"]
+    usuario.rol = "gerente"
+    usuario.save()
+    for _ in range(2):
+        data = api.post("/api/auth/refresh/", {"refresh": refresh}, format="json").json()
+        refresh = data["refresh"]
+        for token in (data["access"], refresh):
+            claims = jwt.decode(token, settings.JWT_SIGNING_KEY, algorithms=["HS256"])
+            assert claims["role"] == "gerente"
+    usuario.is_active = False
+    usuario.save()
+    assert api.post("/api/auth/refresh/", {"refresh": refresh}, format="json").status_code == 401
+    usuario.is_active = True
+    usuario.save()
+    otro = login(api, usuario.email).json()["refresh"]
+    usuario.delete()
+    assert api.post("/api/auth/refresh/", {"refresh": otro}, format="json").status_code == 401
+
+
+@pytest.mark.django_db
+def test_gestion_lista_repartidores_activos(api, api_usuario):
+    from auth_api.models import User
+
+    User.objects.create_user("r@example.com", PASSWORD, rol="repartidor")
+    User.objects.create_user("baja@example.com", PASSWORD, rol="repartidor", is_active=False)
+    resp = api_usuario.get("/api/users/repartidores/")
+    assert [u["email"] for u in resp.json()["results"]] == ["r@example.com"]
+    assert api_usuario.get("/api/users/").status_code == 403
+    for email, esperado in [("r@example.com", 403), (None, 401)]:
+        api.credentials()
+        if email:
+            api.credentials(HTTP_AUTHORIZATION=f"Bearer {login(api, email).json()['access']}")
+        assert api.get("/api/users/repartidores/").status_code == esperado

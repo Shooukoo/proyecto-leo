@@ -1,6 +1,8 @@
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import User
 
@@ -100,3 +102,30 @@ class TokenConRolSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
         data["user"] = UserSerializer(self.user).data
         return data
+
+
+class RepartidorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "email", "first_name", "last_name", "telefono"]
+
+
+class RefreshConRol(RefreshToken):
+    """Al leer un refresh toma rol y correo de la base, no de los claims anteriores."""
+
+    def __init__(self, token=None, verify=True):
+        super().__init__(token, verify)
+        if token is not None:
+            user = User.objects.filter(pk=self.payload.get("user_id")).first()
+            if user:
+                self["role"], self["email"] = user.rol, user.email
+
+
+class RefreshConRolSerializer(TokenRefreshSerializer):
+    token_class = RefreshConRol
+
+    def validate(self, attrs):
+        try:
+            return super().validate(attrs)
+        except User.DoesNotExist:
+            raise AuthenticationFailed("La cuenta ya no existe.") from None
