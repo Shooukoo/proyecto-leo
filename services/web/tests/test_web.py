@@ -1,9 +1,13 @@
+from datetime import date
+
 import pytest
 import requests
 from conftest import CONVERSACION, Respuesta, pedido, token, usuario
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from web_app.dominio import ordenar_ruta
+from web_app.templatetags.formato import mensaje
+from web_app.views.gerente import grafica_diaria
 
 PANTALLAS = {
     "cliente": [
@@ -245,3 +249,18 @@ def test_salir_con_access_vencido_invalida_el_refresh_rotado(entrar, backend):
     sesion.post("/salir/")
     assert backend.llamadas[-1][2] == {"refresh": "r2"}
     assert "usuario" not in sesion.session
+
+
+def test_grafica_diaria_escala_para_caber():
+    hoy = date(2026, 10, 30)
+    dias, por_punto = grafica_diaria([{"fecha": "2026-10-30", "total": 25, "entregados": 9}], hoy)
+    assert len(dias) == 30 and por_punto == 3
+    assert dias[-1]["pico"] and dias[-1]["puntos"] == ["lleno"] * 3 + [""] * 6
+    assert dias[0]["puntos"] == ["base"] and not dias[0]["pico"]
+
+
+def test_mensajes_del_chat_solo_admiten_negritas():
+    salida = mensaje("**Pedido** `a-1` <img src=x onerror=y> **<b>**")
+    assert salida == (
+        "<strong>Pedido</strong> a-1 &lt;img src=x onerror=y&gt; <strong>&lt;b&gt;</strong>"
+    )

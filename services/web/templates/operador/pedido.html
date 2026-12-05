@@ -18,7 +18,7 @@
 {% if siguientes %}<form method="post" action="{% url 'operador_estado' pedido.id %}" class="pila">{% csrf_token %}
 <div class="campo"><label for="cm">Comentario</label><input id="cm" name="comentario" maxlength="255" placeholder="Opcional"></div>
 {% for s in siguientes %}<button class="boton{% if not forloop.first %} secundario{% endif %}" name="estado" value="{{ s }}">Pasar a {{ s|estado|lower }}</button>{% endfor %}</form>
-{% else %}<span class="suave">El pedido está cerrado.</span>{% endif %}</section>
+{% else %}<div class="nota">El pedido está cerrado.</div>{% endif %}</section>
 <section class="tarjeta"><h2>Repartidor</h2><form method="post" action="{% url 'operador_asignar' pedido.id %}" class="pila">{% csrf_token %}
 <div class="campo"><label for="ri">Asignado a</label><select id="ri" name="repartidor_id"><option value="">Sin asignar</option>
 {% for id, nombre in repartidores.items %}<option value="{{ id }}"{% if id == pedido.repartidor_id %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>

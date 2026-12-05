@@ -217,6 +217,7 @@ def test_avisos_y_metricas(operador, api, cliente, pedido_payload):
     assert m["horas_promedio_entrega"] == 0.0
     assert m["por_repartidor"][0]["por_estado"] == {"entregado": 1}
     assert m["por_ciudad"] == [{"ciudad": "Morelia", "total": 2}]
+    assert [(d["total"], d["entregados"]) for d in m["por_dia"]] == [(2, 1)]
     assert operador.get(f"{URL}metricas/", {"desde": "mal"}).status_code == 400
     assert operador.get(URL, {"sin_repartidor": "true"}).json()["count"] == 1
     como(api, "cliente", 63)

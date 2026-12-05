@@ -2,13 +2,20 @@
 {% block titulo %}Indicadores{% endblock %}{% block encabezado %}Indicadores{% endblock %}
 {% block contenido %}
 <div class="rejilla chica">
-<div class="tarjeta"><span class="suave">Entregas exitosas</span><span class="cifra">{% if m.tasa_exito is not None %}{{ m.tasa_exito }}%{% else %}—{% endif %}</span><span class="suave">Entregados entre cerrados</span></div>
-<div class="tarjeta"><span class="suave">Tiempo promedio</span><span class="cifra">{% if m.horas_promedio_entrega is not None %}{{ m.horas_promedio_entrega }} h{% else %}—{% endif %}</span><span class="suave">De creado a entregado</span></div>
-<div class="tarjeta"><span class="suave">Pedidos en incidencia</span><span class="cifra">{{ m.por_estado.incidencia }}</span><span class="suave">Estado actual · {{ m.total }} pedidos en total</span></div>
-<div class="tarjeta"><span class="suave">Chats escalados</span><span class="cifra">{{ escaladas }}</span><span class="suave">Estado actual · {{ total_chats }} conversaciones</span></div>
+{% for c in comparados %}<div class="tarjeta"><div class="fila entre"><h2>{{ c.titulo }}</h2><span class="cambio {% if c.bueno %}sube{% else %}baja{% endif %}">{{ c.delta }}</span></div><div class="fila entre"><span class="cifra">{{ c.ahora }}</span><span class="suave">Antes: {{ c.antes }}</span></div><span class="suave">Últimos 30 días contra los 30 anteriores</span></div>{% endfor %}
+<div class="tarjeta"><div class="fila entre"><h2>Chats escalados</h2></div><span class="cifra">{{ escaladas }}</span><span class="suave">Pendientes de {{ total_chats }} conversaciones</span></div>
 </div>
+<section class="tarjeta">
+<div class="fila entre"><h2>Pedidos por día</h2><div class="fila"><span class="leyenda">Entregados</span><span class="leyenda pendiente">Sin entregar</span><span class="suave">Cada punto: {{ por_punto }} pedido{{ por_punto|pluralize }}</span><a class="boton secundario" href="{% url 'gerente_reportes' %}?reporte=desempeno">Ver reporte</a></div></div>
+<ol class="puntos" aria-label="Pedidos creados en los últimos 30 días">{% for d in dias %}<li{% if d.pico %} class="pico"{% endif %} title="{{ d.etiqueta }}: {{ d.total }} creados, {{ d.entregados }} entregados">{% for p in d.puntos %}<i class="{{ p }}" aria-hidden="true"></i>{% endfor %}<span class="oculto">{{ d.etiqueta }}: {{ d.total }} creados, {{ d.entregados }} entregados</span></li>{% endfor %}</ol>
+<div class="fila entre suave"><span>{{ dias.0.etiqueta }}</span><span>{% with hoy=dias|last %}{{ hoy.etiqueta }}{% endwith %}</span></div>
+</section>
 <div class="rejilla">
-<section class="tarjeta"><h2>Pedidos por repartidor</h2>{% for f in por_repartidor %}<div class="barra"><span>{{ f.etiqueta }}</span><span class="pista" aria-hidden="true"><div class="relleno" style="width:{{ f.ancho }}%"></div></span><span>{{ f.total }}</span></div>{% empty %}<span class="suave">Sin pedidos asignados.</span>{% endfor %}</section>
-<section class="tarjeta"><h2>Pedidos por ciudad</h2>{% for f in por_ciudad %}<div class="barra"><span>{{ f.etiqueta }}</span><span class="pista" aria-hidden="true"><div class="relleno" style="width:{{ f.ancho }}%"></div></span><span>{{ f.total }}</span></div>{% empty %}<span class="suave">Sin pedidos.</span>{% endfor %}</section>
+<section class="tarjeta"><h2>Entregas exitosas</h2><span class="cifra">{% if m.tasa_exito is not None %}{{ m.tasa_exito }}%{% else %}—{% endif %}</span><div class="medidor" aria-hidden="true">{% for lleno in medidor %}<i{% if lleno %} class="lleno"{% endif %}></i>{% endfor %}</div><span class="suave">Entregados entre pedidos cerrados, histórico</span>
+<div class="nota">{% if m.horas_promedio_entrega is not None %}Tiempo promedio de creado a entregado: <strong>{{ m.horas_promedio_entrega }} h</strong>{% else %}Aún no hay entregas para calcular el tiempo promedio.{% endif %}</div></section>
+<section class="tarjeta"><h2>Pedidos por ciudad</h2>{% if por_ciudad %}<div class="tramos" aria-hidden="true">{% for f in por_ciudad %}<span class="t{% cycle 0 1 2 3 %}" style="flex:{{ f.total }}"></span>{% endfor %}</div>
+{% for f in por_ciudad %}<div class="dato"><span>{{ f.etiqueta }}</span><strong>{{ f.total }}</strong></div>{% endfor %}{% else %}<span class="suave">Sin pedidos.</span>{% endif %}</section>
+<section class="tarjeta"><h2>Pedidos por repartidor</h2>{% for f in por_repartidor %}<div class="barra"><span>{{ f.etiqueta }}</span><span class="pista" aria-hidden="true"><div class="relleno" style="width:{{ f.ancho }}%"></div></span><span>{{ f.total }}</span></div>{% empty %}<span class="suave">Sin pedidos asignados.</span>{% endfor %}
+<div class="dato" style="border-top:1px solid var(--linea);padding-top:12px"><span>En incidencia ahora</span><strong>{{ m.por_estado.incidencia }}</strong></div></section>
 </div>
 {% endblock %}

@@ -1,9 +1,13 @@
+import re
 from urllib.parse import urlencode
 
 from django import template
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.formats import date_format
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
+from django.utils.timesince import timesince
 
 from .. import dominio
 
@@ -16,6 +20,25 @@ def fecha(valor):
     if not momento:
         return "—"
     return date_format(timezone.localtime(momento), "d M Y, H:i")
+
+
+@register.filter
+def iniciales(valor):
+    partes = str(valor or "").split()
+    return "".join(p[0] for p in partes[:2]).upper()
+
+
+@register.filter
+def mensaje(texto):
+    """El asistente responde con marcas de Markdown: se escapan los datos y solo se dan negritas."""
+    seguro = escape(texto or "").replace("`", "")
+    return mark_safe(re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", seguro))
+
+
+@register.filter
+def hace(valor):
+    momento = parse_datetime(valor) if isinstance(valor, str) else valor
+    return f"hace {timesince(momento, depth=1)}" if momento else ""
 
 
 @register.filter

@@ -2,16 +2,17 @@
 {% block cuerpo %}
 <div class="movil">
 <header>
-{% block volver %}{% endblock %}
-<div class="fila entre"><h1>{% block encabezado %}{% endblock %}</h1>
+<div class="fila entre">{% include "parciales/marca.html" %}
 <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="enlace">Salir</button></form></div>
+{% block volver %}{% endblock %}
+<h1>{% block encabezado %}{% endblock %}</h1>
 </header>
 <main>
 {% include "parciales/mensajes.html" %}
 {% block contenido %}{% endblock %}
 </main>
 <nav aria-label="Principal">
-{% for ruta, texto in navegacion %}{% url ruta as destino %}<a href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+{% for ruta, texto in navegacion %}{% url ruta as destino %}<a class="pestana" href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
 </nav>
 </div>
 {% endblock %}

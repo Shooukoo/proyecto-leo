@@ -5,7 +5,7 @@
 <div class="fila"><span class="suave">{{ pedido.destino_detalle.colonia }}</span>{% include "parciales/estado.html" with valor=pedido.estado %}</div>
 {% if pedido.estado == 'en_ruta' %}<form method="post" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}
 <datalist id="motivos">{% for m in motivos %}<option value="{{ m }}">{% endfor %}</datalist>
-<div class="fila">{% for m in motivos %}<button type="button" class="etiqueta" style="border:0;min-height:32px;cursor:pointer" onclick="document.getElementById('id_motivo').value=this.textContent">{{ m }}</button>{% endfor %}</div>
+<div class="fila">{% for m in motivos %}<button type="button" class="boton secundario" onclick="document.getElementById('id_motivo').value=this.textContent">{{ m }}</button>{% endfor %}</div>
 <button class="boton">Reportar incidencia</button></form>
 {% elif pedido.estado == 'incidencia' %}<section class="tarjeta"><h2>Hay una incidencia abierta</h2>
 <form method="post" action="{% url 'repartidor_estado' pedido.id %}" class="pila">{% csrf_token %}<button class="boton" name="estado" value="en_ruta">Volver a ruta</button><button class="boton secundario" name="estado" value="devuelto">Marcar como devuelto</button></form></section>

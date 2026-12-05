@@ -151,6 +151,7 @@ class Backend:
                 "horas_promedio_entrega": None,
                 "por_repartidor": [{"repartidor_id": 7, "total": 1, "por_estado": {"en_ruta": 1}}],
                 "por_ciudad": [{"ciudad": "=HYPERLINK(1)", "total": 1}],
+                "por_dia": [],
             },
             "/api/clientes/": lista(CLIENTE),
             "/api/clientes/9/": CLIENTE,

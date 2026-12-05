@@ -1,7 +1,7 @@
 {% extends "base_movil.html" %}{% load formato %}
 {% block titulo %}Mis pedidos{% endblock %}{% block encabezado %}Mis pedidos{% endblock %}
 {% block contenido %}
-<div class="fila"><a class="etiqueta{% if not filtro %} activa{% endif %}" href="?">Pendientes</a>{% for clave, texto in estados.items %}<a class="etiqueta{% if filtro == clave %} activa{% endif %}" href="?estado={{ clave }}">{{ texto }}</a>{% endfor %}</div>
+<nav class="pestanas" aria-label="Filtrar por estado"><a class="pestana{% if not filtro %} activa{% endif %}" href="?">Pendientes</a>{% for clave, texto in estados.items %}<a class="pestana{% if filtro == clave %} activa{% endif %}" href="?estado={{ clave }}">{{ texto }}</a>{% endfor %}</nav>
 <span class="suave">Orden sugerido: prioridad y cercanía o zona.</span>
 {% for p in pedidos %}<a class="tarjeta" href="{% url 'repartidor_pedido' p.id %}"><div class="fila entre"><strong>{{ forloop.counter }}. Pedido #{{ p.id }}</strong>{% include "parciales/estado.html" with valor=p.estado %}</div>
 <div class="suave">{{ p.destino_detalle.colonia }}, {{ p.destino_detalle.ciudad }}</div><div class="suave">{{ p.prioridad|capfirst }}{% if p.es_cod %} · Cobrar ${{ p.monto_cod }}{% endif %}</div></a>

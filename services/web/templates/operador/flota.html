@@ -2,7 +2,7 @@
 {% block titulo %}Flota{% endblock %}{% block encabezado %}Flota{% endblock %}
 {% block contenido %}
 <div class="fila entre"><span class="suave">Última ubicación de cada repartidor. Se actualiza por consulta.</span><a class="boton secundario" href="">Actualizar</a></div>
-<div class="tabla"><table><thead><tr><th scope="col">Repartidor</th><th scope="col">Última señal</th><th scope="col">Pedido</th><th scope="col">Velocidad</th><th scope="col">Batería</th><th scope="col">Ubicación</th></tr></thead><tbody>
+<div class="tarjeta tabla"><table><thead><tr><th scope="col">Repartidor</th><th scope="col">Última señal</th><th scope="col">Pedido</th><th scope="col">Velocidad</th><th scope="col">Batería</th><th scope="col">Ubicación</th></tr></thead><tbody>
 {% for u in posiciones %}<tr><td>{{ repartidores|clave:u.repartidor_id|default:u.repartidor_id }}</td><td>{{ u.timestamp|fecha }}</td><td>{% if u.pedido_id %}<a href="{% url 'operador_pedido' u.pedido_id %}">#{{ u.pedido_id }}</a>{% else %}—{% endif %}</td>
 <td>{% if u.velocidad_kmh is not None %}{{ u.velocidad_kmh }} km/h{% else %}—{% endif %}</td><td>{% if u.bateria_pct is not None %}{{ u.bateria_pct }}%{% else %}—{% endif %}</td><td><a href="{{ u|mapa }}" target="_blank" rel="noopener noreferrer">Ver en el mapa</a></td></tr>
 {% empty %}<tr><td colspan="6" class="suave">Todavía no hay ubicaciones registradas.</td></tr>{% endfor %}</tbody></table></div>

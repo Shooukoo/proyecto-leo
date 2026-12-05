@@ -1,12 +1,15 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load formato %}
 {% block cuerpo %}
 <div class="panel">
-<nav aria-label="Principal">
-<div class="titulo" style="font-size:18px;padding:0 12px">paqueteria-ia</div>
-<div class="suave" style="padding:0 12px 16px">{{ nombre_rol }} · {{ usuario.email }}</div>
-{% for ruta, texto in navegacion %}{% url ruta as destino %}<a href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
-<form method="post" action="{% url 'salir' %}" style="padding:24px 12px 0">{% csrf_token %}<button class="enlace">Cerrar sesión</button></form>
+<header class="cabecera">
+{% include "parciales/marca.html" %}
+<nav class="pestanas" aria-label="Principal">
+{% for ruta, texto in navegacion %}{% url ruta as destino %}<a class="pestana" href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
 </nav>
+<div class="fila"><span class="avatar" title="{{ usuario.email }}" aria-hidden="true">{{ usuario.email|iniciales }}</span>
+<div><div style="font-weight:500">{{ nombre_rol }}</div><div class="suave">{{ usuario.email }}</div></div>
+<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="boton secundario">Salir</button></form></div>
+</header>
 <main>
 <h1>{% block encabezado %}{% endblock %}</h1>
 {% include "parciales/mensajes.html" %}

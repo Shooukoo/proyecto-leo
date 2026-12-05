@@ -24,13 +24,18 @@ def repartidores(api):
 def pedidos(request):
     filtros = {k: request.GET.get(k, "") for k in ("search", "estado", "page")}
     datos = request.api.get("pedidos", "/api/pedidos/", **{k: v for k, v in filtros.items() if v})
+    conteo = request.api.get("pedidos", "/api/pedidos/metricas/")
     return render(
         request,
         "operador/pedidos.html",
         {
             "pagina": pagina(request, datos),
             "filtros": filtros,
-            "estados": ESTADOS,
+            "total": conteo["total"],
+            "pestanas": [
+                {"clave": k, "texto": v, "total": conteo["por_estado"][k]}
+                for k, v in ESTADOS.items()
+            ],
             "repartidores": repartidores(request.api),
         },
     )
