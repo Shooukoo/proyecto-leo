@@ -19,6 +19,9 @@ class Cliente(models.Model):
 
     class Meta:
         ordering = ["nombre"]
+        constraints = [
+            models.UniqueConstraint(fields=["usuario_id"], name="cliente_usuario_id_unico")
+        ]
 
     def __str__(self):
         return self.nombre
@@ -76,6 +79,8 @@ class Pedido(models.Model):
         Direccion, on_delete=models.PROTECT, related_name="pedidos_destino"
     )
     descripcion = models.CharField(max_length=255, blank=True)
+    destinatario_nombre = models.CharField(max_length=120, blank=True)
+    destinatario_telefono = models.CharField(max_length=20, blank=True)
     peso_kg = models.DecimalField(
         max_digits=7, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
     )

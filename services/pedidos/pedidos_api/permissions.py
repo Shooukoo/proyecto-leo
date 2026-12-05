@@ -16,3 +16,25 @@ class PuedeCambiarEstado(BasePermission):
     def has_permission(self, request, view):
         user = request.user
         return bool(user and user.is_authenticated and user.role in ROLES_GESTION | {"repartidor"})
+
+
+class LecturaGestionOAltaCliente(LecturaOGestion):
+    """Además, el rol cliente puede crear; el serializer acota lo creado a su ficha."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        if user and user.is_authenticated and user.role == "cliente" and view.action == "create":
+            return True
+        return super().has_permission(request, view)
+
+
+class EsCliente(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and user.role == "cliente")
+
+
+class EsGestion(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and user.role in ROLES_GESTION)
