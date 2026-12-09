@@ -51,6 +51,11 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = (
     os.environ.get("WEB_COOKIE_SECURE", "false").lower() == "true"
 )
 MESSAGE_STORAGE = "django.contrib.messages.storage.cookie.CookieStorage"
+# Detrás del HTTPS de Cloud Run la app recibe HTTP: sin esto, CSRF rechaza todo formulario.
+# Solo se activa detrás de un proxy que fije X-Forwarded-Proto; en local se podría falsificar.
+if os.environ.get("WEB_DETRAS_DE_PROXY", "false").lower() == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("WEB_CSRF_ORIGENES", "").split(",") if o]
 
 LANGUAGE_CODE = "es-mx"
 TIME_ZONE = "America/Mexico_City"

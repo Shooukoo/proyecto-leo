@@ -39,6 +39,17 @@ npx newman run postman/Entregable-2.postman_collection.json \
   -e postman/Entregable-2-local.postman_environment.json --env-var "demo_password=<DEMO_PASSWORD>"
 ```
 
+Google Cloud (Cloud Run + Cloud SQL + MongoDB Atlas), from the repo root with `gcloud` logged in:
+
+```sh
+cp .env.gcp.example .env.gcp            # PROYECTO, MONGO_URI; never commit it
+scripts/desplegar_gcp.sh                 # APIs, IAM, secrets, Cloud SQL, then the 5 services
+scripts/desplegar_gcp.sh web             # redeploy only some services
+scripts/desplegar_gcp.sh semilla         # demo users via a Cloud Run job (DEMO_PASSWORD)
+```
+
+Service URLs are the deterministic `https://<servicio>-<número de proyecto>.<región>.run.app`; the script wires them into each service's env. `web` runs with `WEB_DETRAS_DE_PROXY=true` (without it, CSRF rejects every form behind Cloud Run's HTTPS). The APIs are public and rely on JWT. Login throttling in `auth` is per IP, and every call from `web` arrives with the same one, so on Cloud Run the limit is shared by all users.
+
 CI (`.github/workflows/services.yml`, Python 3.14) runs lint + pytest per service, then an e2e job: compose up, `seed_demo`, newman. An API behaviour change therefore usually touches the service tests, the Postman collection and `docs/api/`.
 
 ## Architecture
