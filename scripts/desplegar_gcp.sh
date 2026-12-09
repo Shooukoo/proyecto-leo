@@ -28,7 +28,10 @@ g() { gcloud --project "$PROYECTO" --quiet "$@"; }
 paso() { printf '\n== %s\n' "$*"; }
 
 NUMERO=$(g projects describe "$PROYECTO" --format='value(projectNumber)')
-CUENTA="$NUMERO-compute@developer.gserviceaccount.com"
+# Cloud Build construye con la cuenta por defecto; los servicios corren con una propia, para
+# no dar acceso a Cloud SQL ni a los secretos a otras apps que compartan el proyecto.
+CONSTRUCTORA="$NUMERO-compute@developer.gserviceaccount.com"
+CUENTA="paqueteria-run@$PROYECTO.iam.gserviceaccount.com"
 CONEXION="$PROYECTO:$REGION:$INSTANCIA"
 host() { echo "$1-$NUMERO.$REGION.run.app"; }  # URL determinista de Cloud Run
 
@@ -47,14 +50,18 @@ secreto() {
 preparar() {
   paso "APIs"
   g services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
-    sqladmin.googleapis.com secretmanager.googleapis.com
+    sqladmin.googleapis.com secretmanager.googleapis.com iam.googleapis.com
 
-  paso "Permisos de la cuenta de servicio $CUENTA"
-  for rol in roles/cloudsql.client roles/secretmanager.secretAccessor roles/run.builder \
-    roles/artifactregistry.writer roles/logging.logWriter roles/storage.objectViewer; do
-    g projects add-iam-policy-binding "$PROYECTO" --member="serviceAccount:$CUENTA" \
-      --role="$rol" --condition=None >/dev/null
-  done
+  paso "Cuentas de servicio"
+  g iam service-accounts describe "$CUENTA" >/dev/null 2>&1 ||
+    g iam service-accounts create paqueteria-run --display-name="paqueteria-ia en Cloud Run"
+  rol() {
+    g projects add-iam-policy-binding "$PROYECTO" --member="serviceAccount:$1" \
+      --role="$2" --condition=None >/dev/null
+  }
+  for r in roles/cloudsql.client roles/secretmanager.secretAccessor; do rol "$CUENTA" "$r"; done
+  for r in roles/run.builder roles/artifactregistry.writer roles/logging.logWriter \
+    roles/storage.objectViewer; do rol "$CONSTRUCTORA" "$r"; done
 
   paso "Secretos"
   secreto django-secret-key "" generar
@@ -113,7 +120,7 @@ desplegar() {
   paso "Cloud Run: $s"
   # Las APIs quedan públicas porque web y chatbot las llaman por internet; cada una exige JWT.
   g run deploy "$s" --source "services/$s" --region="$REGION" --allow-unauthenticated \
-    --min-instances=0 --max-instances=2 --set-env-vars="^@^$vars" --set-secrets="$secretos" \
+    --service-account="$CUENTA" --min-instances=0 --max-instances=2 --set-env-vars="^@^$vars" --set-secrets="$secretos" \
     "${extra[@]}"
 }
 
@@ -124,7 +131,7 @@ semilla() {
   local imagen
   imagen=$(g run services describe auth --region="$REGION" \
     --format='value(spec.template.spec.containers[0].image)')
-  g run jobs deploy semilla-demo --image="$imagen" --region="$REGION" \
+  g run jobs deploy semilla-demo --image="$imagen" --region="$REGION" --service-account="$CUENTA" \
     --set-cloudsql-instances="$CONEXION" \
     --set-env-vars="POSTGRES_DB=auth,POSTGRES_USER=postgres,POSTGRES_HOST=/cloudsql/$CONEXION" \
     --set-secrets="$COMUNES,POSTGRES_PASSWORD=postgres-password:latest,DEMO_PASSWORD=demo-password:latest" \
