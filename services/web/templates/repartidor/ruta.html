@@ -1,9 +1,13 @@
 {% extends "base_movil.html" %}{% load formato %}
-{% block titulo %}Mis pedidos{% endblock %}{% block encabezado %}Mis pedidos{% endblock %}
+{% block titulo %}Mi ruta{% endblock %}{% block encabezado %}Mi ruta{% endblock %}
+{% block accion %}<a class="icono-boton accion" href="" title="Actualizar">{% icono "actualizar" %}<span class="oculto">Actualizar</span></a>{% endblock %}
 {% block contenido %}
-<nav class="pestanas" aria-label="Filtrar por estado"><a class="pestana{% if not filtro %} activa{% endif %}" href="?">Pendientes</a>{% for clave, texto in estados.items %}<a class="pestana{% if filtro == clave %} activa{% endif %}" href="?estado={{ clave }}">{{ texto }}</a>{% endfor %}</nav>
-<span class="suave">Orden sugerido: prioridad y cercanía o zona.</span>
-{% for p in pedidos %}<a class="tarjeta" href="{% url 'repartidor_pedido' p.id %}"><div class="fila entre"><strong>{{ forloop.counter }}. Pedido #{{ p.id }}</strong>{% include "parciales/estado.html" with valor=p.estado %}</div>
-<div class="suave">{{ p.destino_detalle.colonia }}, {{ p.destino_detalle.ciudad }}</div><div class="suave">{{ p.prioridad|capfirst }}{% if p.es_cod %} · Cobrar ${{ p.monto_cod }}{% endif %}</div></a>
-{% empty %}<div class="tarjeta suave">No tienes pedidos asignados en esta vista.</div>{% endfor %}
+<div class="jornada"><div><strong>{{ pedidos|length }}</strong><span>Paradas</span></div><div><strong>{{ cobro|dinero }}</strong><span>Por cobrar</span></div><div><strong>{{ entregados }}</strong><span>Entregados</span></div></div>
+{% if siguiente %}<section class="siguiente"><div class="pila junta"><span>Siguiente entrega, pedido #{{ siguiente.id }}</span><strong>{{ siguiente.destino_detalle.calle }} {{ siguiente.destino_detalle.numero }}, {{ siguiente.destino_detalle.colonia }}</strong>{% if siguiente.es_cod %}<span>Cobrar {{ siguiente.monto_cod|dinero }} al entregar</span>{% endif %}</div>
+<a class="boton ancho" href="{% url 'repartidor_pedido' siguiente.id %}">Abrir entrega</a></section>{% endif %}
+{% if pedidos %}<div class="fila entre"><h2>Paradas</h2><span class="suave chico">Por prioridad y cercanía</span></div>
+<ol class="paradas">{% for p in pedidos %}<li class="{{ p.estado }}"><span class="parada-num" aria-hidden="true">{{ forloop.counter }}</span><a class="parada" href="{% url 'repartidor_pedido' p.id %}"><div class="fila entre"><strong>{{ p.destino_detalle.colonia }}</strong>{% include "parciales/estado.html" with valor=p.estado %}</div>
+<span class="suave chico">{{ p.destino_detalle.calle }} {{ p.destino_detalle.numero }}, {{ p.destino_detalle.ciudad }}</span>
+<div class="fila"><span class="num chico">#{{ p.id }}</span><span class="prioridad {{ p.prioridad }}">{{ p.prioridad|prioridad }}</span>{% if p.es_cod %}<span class="chico">Cobrar {{ p.monto_cod|dinero }}</span>{% endif %}</div></a></li>{% endfor %}</ol>
+{% else %}<div class="vacio caja">{% icono "ruta" %}<strong>Sin paradas pendientes</strong><span>Cuando operación te asigne pedidos aparecerán aquí, en el orden sugerido.</span><a class="enlace" href="{% url 'repartidor_historial' %}">Ver entregas anteriores</a></div>{% endif %}
 {% endblock %}

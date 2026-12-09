@@ -28,17 +28,36 @@ def _cambiar(request, pk, estado, comentario=""):
     )
 
 
+CERRADOS = ("entregado", "devuelto")
+
+
 @solo_repartidor
 def ruta(request):
-    filtro = request.GET.get("estado", "")
     todos = request.api.todos("pedidos", "/api/pedidos/")
-    visibles = [p for p in todos if p["estado"] == filtro] if filtro in ESTADOS else None
-    if visibles is None:
-        visibles = [p for p in todos if p["estado"] in ABIERTOS]
+    paradas = ordenar_ruta([p for p in todos if p["estado"] in ABIERTOS])
     return render(
         request,
         "repartidor/ruta.html",
-        {"pedidos": ordenar_ruta(visibles), "filtro": filtro, "estados": ESTADOS},
+        {
+            "pedidos": paradas,
+            "siguiente": next((p for p in paradas if p["estado"] == "en_ruta"), None),
+            "cobro": sum(float(p["monto_cod"] or 0) for p in paradas if p["es_cod"]),
+            "entregados": sum(p["estado"] == "entregado" for p in todos),
+        },
+    )
+
+
+@solo_repartidor
+def historial(request):
+    filtro = request.GET.get("estado", "")
+    estados = (filtro,) if filtro in CERRADOS else CERRADOS
+    todos = request.api.todos("pedidos", "/api/pedidos/")
+    cerrados = [p for p in todos if p["estado"] in estados]
+    cerrados.sort(key=lambda p: p["actualizado"], reverse=True)
+    return render(
+        request,
+        "repartidor/historial.html",
+        {"pedidos": cerrados, "filtro": filtro, "estados": {e: ESTADOS[e] for e in CERRADOS}},
     )
 
 

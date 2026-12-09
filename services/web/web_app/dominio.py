@@ -15,6 +15,7 @@ TRANSICIONES = {
     "en_ruta": ["entregado", "incidencia"],
     "incidencia": ["en_ruta", "devuelto"],
 }
+PRIORIDADES = {"urgente": "Urgente", "alta": "Alta", "normal": "Normal", "baja": "Baja"}
 ORDEN_PRIORIDAD = {"urgente": 0, "alta": 1, "normal": 2, "baja": 3}
 
 

@@ -1,17 +1,25 @@
-{% extends "base_panel.html" %}
+{% extends "base_panel.html" %}{% load formato %}
 {% block titulo %}{% if pedido %}Editar pedido{% else %}Nuevo pedido{% endif %}{% endblock %}
+{% block migas %}<nav class="migas" aria-label="Ubicación"><a href="{% url 'operador_pedidos' %}">Pedidos</a>{% icono "derecha" %}{% if pedido %}<a href="{% url 'operador_pedido' pedido.id %}">#{{ pedido.id }}</a>{% icono "derecha" %}<span>Editar</span>{% else %}<span>Nuevo</span>{% endif %}</nav>{% endblock %}
 {% block encabezado %}{% if pedido %}Editar pedido #{{ pedido.id }}{% else %}Nuevo pedido{% endif %}{% endblock %}
 {% block contenido %}
-<form method="get" class="tarjeta"><div class="campo"><label for="cl">Cliente *</label>
+<section class="caja"><div class="cabeza"><div><h2>Cliente</h2><p>El cliente define las direcciones de origen disponibles.</p></div><a class="enlace" href="{% url 'operador_cliente_nuevo' %}">{% icono "mas" %}Nuevo cliente</a></div>
+<form method="get" class="cuerpo"><div class="campo"><label for="cl">Cliente <span class="requerido" aria-hidden="true">*</span></label>
 <select id="cl" name="cliente" onchange="this.form.submit()"><option value="">Elige un cliente</option>
-{% for c in clientes %}<option value="{{ c.id }}"{% if c.id == cliente.id %} selected{% endif %}>{{ c.nombre }} · {{ c.telefono }}</option>{% endfor %}</select></div>
-<noscript><button class="boton secundario">Elegir cliente</button></noscript></form>
+{% for c in clientes %}<option value="{{ c.id }}"{% if c.id == cliente.id %} selected{% endif %}>{{ c.nombre }}, {{ c.telefono }}</option>{% endfor %}</select></div>
+<noscript><button class="boton secundario">Elegir cliente</button></noscript></form></section>
 {% if cliente %}
-{% if not cliente.direcciones %}<div class="aviso error">Este cliente no tiene direcciones. <a href="{% url 'operador_clientes' %}?cliente={{ cliente.id }}">Agrega una</a>.</div>{% endif %}
-<form method="post" class="tarjeta">{% csrf_token %}<input type="hidden" name="cliente" value="{{ cliente.id }}">
+{% if not cliente.direcciones %}<div class="aviso warning">{% icono "pin" %}<span>{{ cliente.nombre }} no tiene direcciones. <a href="{% url 'operador_direccion_nueva' cliente.id %}">Agrega una</a> para usarla como origen.</span></div>{% endif %}
+<form method="post" class="pila">{% csrf_token %}<input type="hidden" name="cliente" value="{{ cliente.id }}">
 {% include "parciales/errores.html" %}
-<div class="rejilla">{% for campo in form %}{% include "parciales/campo.html" %}{% endfor %}</div>
-<div class="fila"><button class="boton">{% if pedido %}Guardar cambios{% else %}Crear pedido{% endif %}</button>
+<section class="caja"><div class="cabeza"><h2>Recorrido y asignación</h2></div><div class="cuerpo formulario">
+{% include "parciales/campo.html" with campo=form.direccion_origen %}{% include "parciales/campo.html" with campo=form.direccion_destino %}{% include "parciales/campo.html" with campo=form.repartidor_id %}</div></section>
+<section class="caja"><div class="cabeza"><h2>Quién recibe</h2></div><div class="cuerpo formulario">
+{% include "parciales/campo.html" with campo=form.destinatario_nombre %}{% include "parciales/campo.html" with campo=form.destinatario_telefono %}</div></section>
+<section class="caja"><div class="cabeza"><h2>Paquete y cobro</h2></div><div class="cuerpo formulario">
+{% include "parciales/campo.html" with campo=form.descripcion completo=True %}{% include "parciales/campo.html" with campo=form.peso_kg %}{% include "parciales/campo.html" with campo=form.prioridad %}
+{% include "parciales/campo.html" with campo=form.es_cod %}{% include "parciales/campo.html" with campo=form.monto_cod %}</div></section>
+<div class="acciones"><button class="boton">{% if pedido %}Guardar cambios{% else %}Crear pedido{% endif %}</button>
 <a class="boton secundario" href="{% if pedido %}{% url 'operador_pedido' pedido.id %}{% else %}{% url 'operador_pedidos' %}{% endif %}">Cancelar</a></div></form>
 {% else %}{% include "parciales/errores.html" %}{% endif %}
 {% endblock %}

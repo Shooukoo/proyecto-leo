@@ -1,18 +1,17 @@
 {% extends "base_movil.html" %}{% load formato %}
 {% block titulo %}Asistente{% endblock %}{% block encabezado %}Asistente{% endblock %}
+{% block accion %}{% if conversacion %}<form method="post" class="accion">{% csrf_token %}<input type="hidden" name="accion" value="nueva"><button class="boton secundario chico">Nueva conversación</button></form>{% endif %}{% endblock %}
 {% block contenido %}
-{% if conversacion %}<div class="mensajes" id="mensajes" style="max-height:none">
-{% for m in conversacion.mensajes %}<div class="burbuja{% if m.rol == 'usuario' %} propia{% endif %}">{% if m.rol == 'agente' %}<strong>Agente: </strong>{% endif %}{{ m.texto|mensaje }}</div>{% endfor %}
-</div>{% else %}<div style="flex:1"></div>
-<section class="tarjeta ayuda"><h2>¿En qué te ayudo?</h2><div class="atajos">
-<form method="post">{% csrf_token %}<button class="atajo" name="mensaje" value="Quiero ver mis pedidos">Ver mis pedidos</button></form>
-<form method="post">{% csrf_token %}<button class="atajo" name="mensaje" value="Quiero hablar con una persona">Hablar con una persona</button></form>
-</div><span class="suave">También puedes preguntar “¿dónde está mi pedido 12?”.</span></section>{% endif %}
-{% if conversacion.estado == 'escalada' %}<div class="fila"><span class="etiqueta escalada">Escalada</span><a href="{% url 'cliente_chat' %}">Actualizar</a></div><span class="suave">Una persona responderá en esta conversación.</span>
-{% elif conversacion.estado == 'cerrada' %}<div class="fila"><span class="etiqueta">Cerrada</span></div>{% endif %}
-<div id="fin"></div>
-{% if conversacion %}<form method="post">{% csrf_token %}<input type="hidden" name="accion" value="nueva"><button class="boton secundario" style="width:100%">Nueva conversación</button></form>{% endif %}
-{% if conversacion.estado != 'cerrada' %}<form method="post" class="redactar">{% csrf_token %}<input name="mensaje" value="{{ texto }}" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje" maxlength="1000" required><button class="boton">Enviar</button></form>{% endif %}
+<div class="chat-movil">
+{% if conversacion %}<div class="mensajes" id="mensajes">
+{% for m in conversacion.mensajes %}{% if m.rol == 'agente' %}<span class="quien">Persona del equipo</span>{% endif %}<div class="burbuja{% if m.rol == 'usuario' %} propia{% elif m.rol == 'agente' %} agente{% endif %}">{{ m.texto|mensaje }}</div>{% endfor %}
+{% if conversacion.estado == 'escalada' %}<div class="aviso" style="margin-top:12px">{% icono "personas" %}<span>Una persona del equipo responderá aquí. <a href="{% url 'cliente_chat' %}">Actualizar</a></span></div>
+{% elif conversacion.estado == 'cerrada' %}<div class="aviso" style="margin-top:12px">{% icono "check" %}<span>Esta conversación se cerró. Inicia una nueva si necesitas algo más.</span></div>{% endif %}
+<div id="fin"></div></div>
+{% else %}<div class="mensajes"><div class="bienvenida"><h2>¿En qué te ayudo?</h2><p class="suave">Pregunta por tus envíos, por ejemplo: “¿dónde está mi pedido 12?”.</p>
+<div class="sugerencias"><form method="post">{% csrf_token %}<button class="sugerencia" name="mensaje" value="Quiero ver mis pedidos">Ver mis pedidos</button></form><form method="post">{% csrf_token %}<button class="sugerencia" name="mensaje" value="Quiero hablar con una persona">Hablar con una persona</button></form></div></div></div>{% endif %}
+{% if conversacion.estado != 'cerrada' %}<form method="post" class="redactar">{% csrf_token %}<input name="mensaje" value="{{ texto }}" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje" maxlength="1000" required autocomplete="off"><button class="boton" title="Enviar">{% icono "enviar" %}<span class="oculto">Enviar</span></button></form>{% endif %}
+</div>
 {% endblock %}
 {% block guion %}{% if conversacion %}<script>
 document.getElementById('fin').scrollIntoView(false);

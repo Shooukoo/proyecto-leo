@@ -1,0 +1,11 @@
+{% extends base %}{% load formato %}
+{% block titulo %}Cuenta{% endblock %}{% block encabezado %}Cuenta{% endblock %}
+{% block contenido %}
+<section class="caja"><div class="cuerpo"><div class="persona"><span class="avatar grande" aria-hidden="true">{{ usuario.first_name|default:usuario.email|iniciales }}</span><div><strong>{{ usuario.first_name }} {{ usuario.last_name }}</strong><span class="suave">{{ nombre_rol }}</span></div></div>
+<dl class="datos"><dt>Correo</dt><dd>{{ usuario.email }}</dd><dt>Teléfono</dt><dd>{{ usuario.telefono|default:"—" }}</dd><dt>Número de cuenta</dt><dd class="num">{{ usuario.id }}</dd></dl></div></section>
+{% if usuario.rol == 'cliente' %}<section class="caja"><div class="cabeza"><div><h2>Ficha de envíos</h2><p>Los datos con los que te identificamos en cada envío.</p></div></div><div class="cuerpo">
+{% if ficha %}<dl class="datos"><dt>Nombre</dt><dd>{{ ficha.nombre }}</dd><dt>Teléfono</dt><dd>{{ ficha.telefono }}</dd><dt>Direcciones</dt><dd><a href="{% url 'cliente_direcciones' %}">{{ ficha.direcciones|length }} guardada{{ ficha.direcciones|length|pluralize }}</a></dd></dl>
+<p class="suave chico">Para corregir tu nombre o teléfono, escribe al asistente y pide hablar con una persona.</p>
+{% else %}<p class="suave">Aún no tienes ficha. <a href="{% url 'cliente_pedidos' %}">Complétala</a> para solicitar envíos.</p>{% endif %}</div></section>{% endif %}
+<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="boton peligro{% if base == 'base_movil.html' %} ancho{% endif %}">{% icono "salir" %}Cerrar sesión</button></form>
+{% endblock %}

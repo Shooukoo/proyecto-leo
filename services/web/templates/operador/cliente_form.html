@@ -1,0 +1,9 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}{% if ficha %}Editar cliente{% else %}Nuevo cliente{% endif %}{% endblock %}
+{% block migas %}<nav class="migas" aria-label="Ubicación"><a href="{% url 'operador_clientes' %}">Clientes</a>{% icono "derecha" %}{% if ficha %}<a href="{% url 'operador_cliente' ficha.id %}">{{ ficha.nombre }}</a>{% icono "derecha" %}<span>Editar</span>{% else %}<span>Nuevo</span>{% endif %}</nav>{% endblock %}
+{% block encabezado %}{% if ficha %}Editar {{ ficha.nombre }}{% else %}Nuevo cliente{% endif %}{% endblock %}
+{% block contenido %}
+<form method="post" class="caja" style="max-width:760px">{% csrf_token %}<div class="cuerpo formulario">{% include "parciales/errores.html" %}{% for campo in form %}{% include "parciales/campo.html" %}{% endfor %}</div>
+<div class="pie acciones"><button class="boton">{% if ficha %}Guardar cambios{% else %}Crear cliente{% endif %}</button><a class="boton secundario" href="{% if ficha %}{% url 'operador_cliente' ficha.id %}{% else %}{% url 'operador_clientes' %}{% endif %}">Cancelar</a></div></form>
+{% if not ficha %}<p class="suave chico">Después de crearlo podrás agregar sus direcciones.</p>{% endif %}
+{% endblock %}

@@ -1,8 +1,10 @@
-{% extends "base_panel.html" %}
+{% extends "base_panel.html" %}{% load formato %}
 {% block titulo %}Servicios{% endblock %}{% block encabezado %}Servicios{% endblock %}
+{% block descripcion %}<p>Estado de cada servicio al cargar esta página.</p>{% endblock %}
+{% block acciones %}<a class="boton secundario" href="">{% icono "actualizar" %}Comprobar de nuevo</a>{% endblock %}
 {% block contenido %}
-<div class="rejilla chica">{% for s in servicios %}<section class="tarjeta"><div class="fila entre"><h2>{{ s.nombre }}</h2><span class="etiqueta {% if s.activo %}activa{% else %}alerta{% endif %}">{% if s.activo %}Activo{% else %}Sin respuesta{% endif %}</span></div>
-<div class="dato"><span>Puerto local</span><strong>{{ s.puerto }}</strong></div><div class="dato"><span>Datos</span><strong>{{ s.datos }}</strong></div><div class="dato"><span>Documentación</span><strong>/api/docs/</strong></div></section>{% endfor %}</div>
-<h2>Planeados</h2>
-<div class="rejilla chica">{% for p in planeados %}<section class="tarjeta"><div class="fila entre"><h2>{{ p }}</h2><span class="etiqueta alerta">Pendiente</span></div></section>{% endfor %}</div>
+<section class="caja tabla"><table><thead><tr><th scope="col">Servicio</th><th scope="col">Estado</th><th scope="col">Puerto local</th><th scope="col">Datos</th><th scope="col">Documentación</th></tr></thead><tbody>
+{% for s in servicios %}<tr><td><div class="persona">{% icono "servidor" %}<strong>{{ s.nombre }}</strong></div></td><td>{% if s.activo %}<span class="estado ok">Activo</span>{% else %}<span class="estado alerta">Sin respuesta</span>{% endif %}</td><td class="num">{{ s.puerto }}</td><td>{{ s.datos }}</td><td><code>/api/docs/</code></td></tr>{% endfor %}
+</tbody></table></section>
+<section class="caja"><div class="cabeza"><div><h2>Planeados</h2><p>Componentes descritos en la arquitectura que aún no existen.</p></div></div><div class="cuerpo"><div class="fila">{% for p in planeados %}<span class="estado pendiente">{{ p }}</span>{% endfor %}</div></div></section>
 {% endblock %}

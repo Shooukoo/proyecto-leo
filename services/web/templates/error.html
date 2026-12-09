@@ -1,3 +1,4 @@
-{% extends "base.html" %}
-{% block titulo %}Aviso{% endblock %}
-{% block cuerpo %}<main class="movil" style="padding:40px 20px;gap:16px"><h1>No se pudo completar</h1><div class="aviso error" role="alert">{{ mensaje }}</div><a class="boton" href="/">Ir al inicio</a></main>{% endblock %}
+{% extends "base.html" %}{% load formato %}
+{% block titulo %}No se pudo completar{% endblock %}
+{% block estilos %}{% include "estilos/acceso.css" %}{% endblock %}
+{% block cuerpo %}<div class="solo"><main>{% include "parciales/marca.html" %}<h1>No se pudo completar</h1><div class="aviso error" role="alert">{% icono "alerta" %}<span>{{ mensaje }}</span></div><p class="suave">Si el problema sigue, intenta de nuevo en unos minutos.</p><a class="boton" href="/">Volver al inicio</a></main></div>{% endblock %}

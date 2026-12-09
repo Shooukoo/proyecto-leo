@@ -1,0 +1,11 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}{% if direccion %}Editar dirección{% else %}Nueva dirección{% endif %}{% endblock %}
+{% block migas %}<nav class="migas" aria-label="Ubicación"><a href="{% url 'operador_clientes' %}">Clientes</a>{% icono "derecha" %}<a href="{% url 'operador_cliente' ficha.id %}">{{ ficha.nombre }}</a>{% icono "derecha" %}<span>{% if direccion %}Editar dirección{% else %}Nueva dirección{% endif %}</span></nav>{% endblock %}
+{% block encabezado %}{% if direccion %}Editar dirección{% else %}Nueva dirección{% endif %}{% endblock %}
+{% block descripcion %}<p>Dirección de {{ ficha.nombre }}.</p>{% endblock %}
+{% block contenido %}
+<form method="post" class="caja" style="max-width:760px">{% csrf_token %}<div class="cuerpo formulario">{% include "parciales/errores.html" %}
+{% include "parciales/campo.html" with campo=form.calle %}{% include "parciales/campo.html" with campo=form.numero %}{% include "parciales/campo.html" with campo=form.colonia %}{% include "parciales/campo.html" with campo=form.codigo_postal %}{% include "parciales/campo.html" with campo=form.ciudad %}{% include "parciales/campo.html" with campo=form.estado %}{% include "parciales/campo.html" with campo=form.referencias completo=True %}</div>
+<div class="cuerpo" style="border-top:1px solid var(--linea)"><div><h3>Coordenadas</h3><p class="suave chico">Opcionales. Mejoran el orden de la ruta del repartidor.</p></div><div class="formulario">{% include "parciales/campo.html" with campo=form.latitud %}{% include "parciales/campo.html" with campo=form.longitud %}</div></div>
+<div class="pie acciones"><button class="boton">Guardar dirección</button><a class="boton secundario" href="{% url 'operador_cliente' ficha.id %}">Cancelar</a></div></form>
+{% endblock %}

@@ -1,0 +1,50 @@
+/* Panel de escritorio: operación, análisis y sistema */
+.panel{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.lateral{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;padding:20px 14px;background:var(--blanco);border-right:1px solid var(--linea);overflow-y:auto}
+.lateral>.marca{padding:0 8px}
+.lateral nav{display:flex;flex-direction:column;gap:20px;flex:1}
+.grupo{display:flex;flex-direction:column;gap:2px}
+.grupo>span{padding:0 10px 6px;font-size:13px;font-weight:600;color:var(--tenue)}
+.seccion{position:relative;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 10px;border-radius:var(--r-control);color:var(--suave);font-weight:600;font-size:14px;text-decoration:none}
+.seccion:hover{background:var(--papel);color:var(--tinta)}
+.seccion[aria-current]{background:var(--i50);color:var(--i700)}
+.seccion[aria-current]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--i500)}
+.quien-soy{display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid var(--linea)}
+.quien-soy>a{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:inherit;text-decoration:none;border-radius:var(--r-control)}
+.quien-soy>a:hover strong{color:var(--i700)}
+.quien-soy .texto{display:flex;flex-direction:column;min-width:0;font-size:13px}
+.quien-soy strong{font-weight:600}
+.quien-soy form{display:contents}
+.contenido{display:flex;flex-direction:column;gap:22px;width:100%;max-width:1240px;padding:30px 36px 48px}
+.encabezado{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.encabezado>div:first-child{display:flex;flex-direction:column;gap:6px;min-width:0}
+.encabezado p{color:var(--suave)}
+.migas{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--suave);flex-wrap:wrap}
+.migas a{color:var(--suave);text-decoration:none;font-weight:500}
+.migas a:hover{color:var(--i700);text-decoration:underline}
+.migas .icono{width:14px;height:14px;color:var(--tenue)}
+.barra-herramientas{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--linea)}
+/* Bandeja de conversaciones */
+.bandeja{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 170px);min-height:480px;overflow:hidden}
+.bandeja>.hilos{display:flex;flex-direction:column;border-right:1px solid var(--linea);min-height:0}
+.bandeja>.hilos>.segmentos{margin:12px}
+.bandeja .lista{overflow-y:auto;flex:1}
+.bandeja .renglon{padding:12px 16px}
+.bandeja .renglon[aria-current]{background:var(--i50);box-shadow:inset 3px 0 0 var(--i500)}
+.bandeja>.hilo{display:flex;flex-direction:column;min-height:0}
+.bandeja>.hilo>.mensajes{flex:1}
+@media(max-width:1000px){.bandeja{grid-template-columns:minmax(0,1fr);height:auto}.bandeja>.hilos{border-right:0;border-bottom:1px solid var(--linea);max-height:340px}.bandeja>.hilo>.mensajes{max-height:60vh}}
+/* Pantallas angostas: la barra lateral pasa arriba */
+@media(max-width:900px){
+.panel{grid-template-columns:minmax(0,1fr)}
+.lateral{position:sticky;z-index:5;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--linea)}
+.lateral nav{order:3;flex-basis:100%;flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none}
+.grupo{flex-direction:row;gap:4px}
+.grupo>span{display:none}
+.seccion{flex:none;min-height:38px}
+.seccion[aria-current]::before{display:none}
+.quien-soy{margin-left:auto;border-top:0;padding:0}
+.quien-soy .texto{display:none}
+.contenido{padding:20px 16px 40px}
+h1{font-size:23px}
+}

@@ -1,32 +1,33 @@
 {% extends "base_panel.html" %}{% load formato %}
 {% block titulo %}Conversaciones{% endblock %}{% block encabezado %}Conversaciones{% endblock %}
+{% block descripcion %}<p>Atiende a quien pidió hablar con una persona.</p>{% endblock %}
 {% block contenido %}
-<div class="con-lateral">
-<section class="tarjeta">
+<section class="caja bandeja">
+<div class="hilos">
+<nav class="segmentos" aria-label="Filtrar conversaciones"><a href="?estado=escalada"{% if estado == 'escalada' %} aria-current="page"{% endif %}>Escaladas</a><a href="?estado=abierta"{% if estado == 'abierta' %} aria-current="page"{% endif %}>Abiertas</a><a href="?estado=cerrada"{% if estado == 'cerrada' %} aria-current="page"{% endif %}>Cerradas</a></nav>
+<ul class="lista">{% for c in pagina.resultados %}<li><a class="renglon" href="{% url_con c=c.id %}"{% if c.id == conversacion.id %} aria-current="true"{% endif %}><span class="avatar" aria-hidden="true">{{ c.usuario_id }}</span><div class="texto"><div class="fila entre" style="flex-wrap:nowrap"><strong>Cuenta {{ c.usuario_id }}</strong><span class="suave chico">{{ c.actualizado|hace }}</span></div>
+{% with ultimo=c.mensajes|last %}<span class="suave chico recorte">{{ ultimo.texto|default:"Sin mensajes"|cut:"**"|cut:"`" }}</span>{% endwith %}</div></a></li>
+{% empty %}<li><div class="vacio"><span>No hay conversaciones en esta vista.</span></div></li>{% endfor %}</ul>
+{% if pagina.paginas > 1 %}{% include "parciales/paginacion.html" %}{% endif %}
+</div>
+<div class="hilo">
 {% if conversacion %}
-<div class="fila entre" style="border-bottom:1px solid var(--linea);padding-bottom:14px"><div class="persona"><span class="avatar" aria-hidden="true">U{{ conversacion.usuario_id }}</span><div><strong>Usuario #{{ conversacion.usuario_id }}</strong><span class="suave">Inició {{ conversacion.creado|fecha }}</span></div></div><span class="etiqueta {{ conversacion.estado }}">{{ conversacion.estado|capfirst }}</span></div>
+<div class="barra-herramientas"><div class="persona"><span class="avatar" aria-hidden="true">{{ conversacion.usuario_id }}</span><div><strong>Cuenta {{ conversacion.usuario_id }}</strong><span class="suave chico">Inició {{ conversacion.creado|fecha }}</span></div></div>
+<div class="acciones"><span class="estado {{ conversacion.estado }}">{{ conversacion.estado|capfirst }}</span>{% if conversacion.estado != 'cerrada' %}<form method="post" action="{% url 'operador_chat_accion' conversacion.id 'cerrar' %}">{% csrf_token %}<button class="boton secundario chico">Cerrar conversación</button></form>{% endif %}</div></div>
 <div class="mensajes" id="mensajes">
-{% for m in conversacion.mensajes %}<div class="hora{% if m.rol != 'usuario' %} propia{% endif %}">{% if m.rol == 'agente' %}Agente · {% elif m.rol == 'asistente' %}Asistente · {% endif %}{{ m.timestamp|fecha }}{% if m.herramientas %} · {{ m.herramientas|join:", " }}{% endif %}</div>
-<div class="burbuja{% if m.rol != 'usuario' %} propia{% endif %}">{{ m.texto|mensaje }}</div>{% endfor %}
+{% for m in conversacion.mensajes %}<span class="quien{% if m.rol != 'usuario' %} propia{% endif %}">{% if m.rol == 'agente' %}Equipo{% elif m.rol == 'asistente' %}Asistente{% else %}Cliente{% endif %}, {{ m.timestamp|fecha }}{% if m.herramientas %}. Consultó: {{ m.herramientas|join:", " }}{% endif %}</span>
+<div class="burbuja{% if m.rol == 'agente' %} propia{% elif m.rol == 'asistente' %} agente{% endif %}">{{ m.texto|mensaje }}</div>{% endfor %}
 </div>
 {% if conversacion.estado == 'escalada' %}
-<div class="atajos" role="group" aria-label="Respuestas rápidas">
-<button type="button" class="atajo" data-texto="Hola, te atiende una persona del equipo. ¿En qué te ayudo?">Saludar</button>
-<button type="button" class="atajo" data-texto="¿Me compartes el número o folio de tu pedido?">Pedir número de pedido</button>
-<button type="button" class="atajo" data-texto="Estoy revisando tu caso y te confirmo en unos minutos.">Avisar que se revisa</button>
+<div class="sugerencias" role="group" aria-label="Respuestas rápidas" style="padding:0 12px 10px">
+<button type="button" class="sugerencia" data-texto="Hola, te atiende una persona del equipo. ¿En qué te ayudo?">Saludar</button>
+<button type="button" class="sugerencia" data-texto="¿Me compartes el número o folio de tu pedido?">Pedir número de pedido</button>
+<button type="button" class="sugerencia" data-texto="Estoy revisando tu caso y te confirmo en unos minutos.">Avisar que se revisa</button>
 </div>
-<form method="post" action="{% url 'operador_chat_accion' conversacion.id 'responder' %}" class="redactar">{% csrf_token %}<input id="respuesta" name="mensaje" aria-label="Respuesta" placeholder="Escribe tu respuesta" maxlength="1000" required><button class="boton">Enviar respuesta</button></form>{% endif %}
-{% if conversacion.estado != 'cerrada' %}<form method="post" action="{% url 'operador_chat_accion' conversacion.id 'cerrar' %}">{% csrf_token %}<button class="boton secundario">Cerrar conversación</button></form>{% endif %}
-{% else %}<div class="mensajes" style="justify-content:center;align-items:center"><span class="suave">Elige una conversación de la lista.</span></div>{% endif %}
-</section>
-<section class="tarjeta bandeja">
-<nav class="pestanas" aria-label="Filtrar conversaciones"><a class="pestana{% if estado == 'escalada' %} activa{% endif %}" href="?estado=escalada">Escaladas</a><a class="pestana{% if estado == 'abierta' %} activa{% endif %}" href="?estado=abierta">Abiertas</a><a class="pestana{% if estado == 'cerrada' %} activa{% endif %}" href="?estado=cerrada">Cerradas</a></nav>
-{% for c in pagina.resultados %}<a class="hilo{% if c.id == conversacion.id %} activa{% endif %}" href="{% url_con c=c.id %}"><span class="avatar" aria-hidden="true">U{{ c.usuario_id }}</span><div><div class="fila entre" style="flex-wrap:nowrap"><strong style="font-weight:500">Usuario #{{ c.usuario_id }}</strong><span class="suave">{{ c.actualizado|hace }}</span></div>
-{% with ultimo=c.mensajes|last %}<div class="suave recorte">{{ ultimo.texto|default:"Sin mensajes"|cut:"**"|cut:"`" }}</div>{% endwith %}</div></a>
-{% empty %}<div class="hilo suave">No hay conversaciones en esta vista.</div>{% endfor %}
-{% include "parciales/paginacion.html" %}
-</section>
+<form method="post" action="{% url 'operador_chat_accion' conversacion.id 'responder' %}" class="redactar">{% csrf_token %}<input id="respuesta" name="mensaje" aria-label="Respuesta" placeholder="Escribe tu respuesta" maxlength="1000" required autocomplete="off"><button class="boton">{% icono "enviar" %}Enviar</button></form>{% endif %}
+{% else %}<div class="vacio" style="margin:auto">{% icono "chat" %}<strong>Elige una conversación</strong><span>Las escaladas esperan respuesta de una persona.</span></div>{% endif %}
 </div>
+</section>
 {% endblock %}
 {% block guion %}<script>
 const lista = document.getElementById('mensajes'); if (lista) lista.scrollTop = lista.scrollHeight;

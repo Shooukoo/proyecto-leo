@@ -1,22 +1,22 @@
-{% extends "base_movil.html" %}
-{% block titulo %}Evidencia{% endblock %}{% block encabezado %}Evidencia #{{ pedido.id }}{% endblock %}
-{% block volver %}<a href="{% url 'repartidor_pedido' pedido.id %}">&larr; Volver</a>{% endblock %}
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Registrar entrega{% endblock %}{% block encabezado %}Entrega del #{{ pedido.id }}{% endblock %}
+{% block con_volver %} con-volver{% endblock %}
+{% block volver %}{% url 'repartidor_pedido' pedido.id as destino %}{% include "parciales/volver.html" %}{% endblock %}
 {% block contenido %}
-{% if pedido.es_cod %}<div class="aviso error">Cobra ${{ pedido.monto_cod }} antes de entregar.</div>{% endif %}
+{% if pedido.es_cod %}<div class="aviso warning">{% icono "alerta" %}<span>Cobra <strong>{{ pedido.monto_cod|dinero }}</strong> antes de entregar.</span></div>{% endif %}
 <form method="post" enctype="multipart/form-data" class="pila" id="evidencia">{% csrf_token %}{% include "parciales/errores.html" %}
-{% include "parciales/campo.html" with campo=form.foto %}
-<div class="campo"><span id="et-firma" style="font-size:13px;font-weight:600">Firma</span><canvas class="firma" width="600" height="220" aria-labelledby="et-firma"></canvas><button type="button" class="enlace" id="borrar">Borrar firma</button></div>
+<section class="caja"><div class="cabeza"><h2>Quién recibe</h2></div><div class="cuerpo">{% include "parciales/campo.html" with campo=form.recibe %}
+<div class="campo"><span id="et-firma" class="etiqueta-campo">Firma</span><canvas class="firma" width="600" height="240" aria-labelledby="et-firma"></canvas><button type="button" class="enlace" id="borrar">Borrar firma</button></div></div></section>
+<section class="caja"><div class="cabeza"><h2>Evidencia</h2></div><div class="cuerpo">{% include "parciales/campo.html" with campo=form.foto %}{% include "parciales/campo.html" with campo=form.comentario %}
+<dl class="datos"><dt>Ubicación</dt><dd id="donde" role="status">Obteniendo…</dd></dl></div></section>
 {{ form.firma }}{{ form.latitud }}{{ form.longitud }}
-{% include "parciales/campo.html" with campo=form.recibe %}
-{% include "parciales/campo.html" with campo=form.comentario %}
-<div class="tarjeta"><div class="dato"><span>Ubicación</span><strong id="donde" role="status">Obteniendo…</strong></div></div>
-<button class="boton" id="enviar">Marcar como entregado</button></form>
+<button class="boton ancho" id="enviar">{% icono "check" %}Marcar como entregado</button></form>
 {% endblock %}
 {% block guion %}<script>
 const f = document.getElementById('evidencia'), lienzo = f.querySelector('canvas'), trazo = lienzo.getContext('2d');
 const donde = document.getElementById('donde'), boton = document.getElementById('enviar');
 let dibujando = false, firmado = false;
-trazo.lineWidth = 3; trazo.lineCap = 'round';
+trazo.lineWidth = 3; trazo.lineCap = 'round'; trazo.strokeStyle = '#151833';
 const punto = e => { const r = lienzo.getBoundingClientRect(); return [(e.clientX - r.left) * lienzo.width / r.width, (e.clientY - r.top) * lienzo.height / r.height]; };
 lienzo.addEventListener('pointerdown', e => { dibujando = true; lienzo.setPointerCapture(e.pointerId); trazo.beginPath(); trazo.moveTo(...punto(e)); });
 lienzo.addEventListener('pointermove', e => { if (!dibujando) return; trazo.lineTo(...punto(e)); trazo.stroke(); firmado = true; });

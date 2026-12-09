@@ -113,6 +113,8 @@ services:
       DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
       DJANGO_ALLOWED_HOSTS: ${WEB_ALLOWED_HOSTS:-localhost,127.0.0.1}
       WEB_COOKIE_SECURE: ${WEB_COOKIE_SECURE:-false}
+      WEB_DETRAS_DE_PROXY: ${WEB_DETRAS_DE_PROXY:-false}
+      WEB_CSRF_ORIGENES: ${WEB_CSRF_ORIGENES:-}
       AUTH_URL: http://auth:8080
       PEDIDOS_URL: http://pedidos:8080
       TRACKING_URL: http://tracking:8080

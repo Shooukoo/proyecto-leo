@@ -1,0 +1,23 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}{{ ficha.nombre }}{% endblock %}
+{% block migas %}<nav class="migas" aria-label="Ubicación"><a href="{% url 'operador_clientes' %}">Clientes</a>{% icono "derecha" %}<span>{{ ficha.nombre }}</span></nav>{% endblock %}
+{% block encabezado %}{{ ficha.nombre }}{% endblock %}
+{% block acciones %}<div class="acciones"><a class="boton secundario" href="{% url 'operador_cliente_editar' ficha.id %}">{% icono "lapiz" %}Editar datos</a><a class="boton" href="{% url 'operador_pedido_nuevo' %}?cliente={{ ficha.id }}">{% icono "mas" %}Nuevo pedido</a></div>{% endblock %}
+{% block contenido %}
+<div class="columnas">
+<div class="pila">
+<section class="caja"><div class="cabeza"><div><h2>Direcciones</h2><p>Disponibles como origen o destino de sus envíos.</p></div><a class="boton secundario chico" href="{% url 'operador_direccion_nueva' ficha.id %}">{% icono "mas" %}Agregar dirección</a></div>
+{% if ficha.direcciones %}<ul class="lista">{% for d in ficha.direcciones %}<li><div class="renglon">{% icono "pin" %}<div class="texto"><strong>{{ d.calle }} {{ d.numero }}, {{ d.colonia }}</strong><span class="suave chico">{{ d.ciudad }}, {{ d.estado }}, C.P. {{ d.codigo_postal }}{% if d.latitud is not None %}, con coordenadas{% endif %}</span>{% if d.referencias %}<span class="suave chico">{{ d.referencias }}</span>{% endif %}</div>
+<a class="boton secundario chico" href="{% url 'operador_direccion_editar' d.id %}">Editar<span class="oculto"> {{ d.calle }} {{ d.numero }}</span></a></div></li>{% endfor %}</ul>
+{% else %}<div class="vacio">{% icono "pin" %}<strong>Sin direcciones</strong><span>Agrega al menos una para poder crearle pedidos.</span></div>{% endif %}</section>
+<section class="caja"><div class="cabeza"><div><h2>Envíos</h2><p>{{ total_envios }} en total{% if total_envios > envios|length %}, se muestran los {{ envios|length }} más recientes{% endif %}.</p></div><a class="enlace" href="{% url 'operador_pedidos' %}?search={{ ficha.nombre|urlencode }}">Ver en pedidos</a></div>
+{% if envios %}<div class="tabla"><table><thead><tr><th scope="col">Pedido</th><th scope="col">Destino</th><th scope="col">Creado</th><th scope="col">Estado</th></tr></thead><tbody>
+{% for p in envios %}<tr><td><a href="{% url 'operador_pedido' p.id %}"><strong class="num">#{{ p.id }}</strong></a></td><td>{{ p.destino_detalle.colonia }}, {{ p.destino_detalle.ciudad }}</td><td>{{ p.creado|fecha }}</td><td>{% include "parciales/estado.html" with valor=p.estado %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="vacio"><span>Aún no tiene envíos.</span></div>{% endif %}</section>
+</div>
+<section class="caja"><div class="cabeza"><h2>Datos</h2></div><div class="cuerpo">
+<div class="persona"><span class="avatar grande" aria-hidden="true">{{ ficha.nombre|iniciales }}</span><div><strong>{{ ficha.nombre }}</strong><span class="suave chico">Cliente desde {{ ficha.creado|fecha }}</span></div></div>
+<dl class="datos"><dt>Teléfono</dt><dd>{{ ficha.telefono }}</dd><dt>Correo</dt><dd>{{ ficha.email|default:"—" }}</dd><dt>Cuenta</dt><dd>{% if ficha.usuario_id %}Vinculada, número {{ ficha.usuario_id }}{% else %}Sin vincular{% endif %}</dd></dl>
+</div></section>
+</div>
+{% endblock %}

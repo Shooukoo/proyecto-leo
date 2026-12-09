@@ -1,0 +1,12 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}{% if actual %}Editar usuario{% else %}Nuevo usuario{% endif %}{% endblock %}
+{% block migas %}<nav class="migas" aria-label="Ubicación"><a href="{% url 'admin_usuarios' %}">Usuarios y roles</a>{% icono "derecha" %}<span>{% if actual %}{{ actual.email }}{% else %}Nuevo{% endif %}</span></nav>{% endblock %}
+{% block encabezado %}{% if actual %}Editar usuario{% else %}Nuevo usuario{% endif %}{% endblock %}
+{% block contenido %}
+<form method="post" class="caja" style="max-width:760px">{% csrf_token %}
+<div class="cuerpo formulario">{% include "parciales/errores.html" %}
+{% include "parciales/campo.html" with campo=form.first_name %}{% include "parciales/campo.html" with campo=form.last_name %}{% include "parciales/campo.html" with campo=form.email %}{% include "parciales/campo.html" with campo=form.telefono %}</div>
+<div class="cuerpo formulario" style="border-top:1px solid var(--linea)">{% include "parciales/campo.html" with campo=form.rol %}{% include "parciales/campo.html" with campo=form.password %}{% include "parciales/campo.html" with campo=form.is_active completo=True %}
+<p class="suave chico completo">Un cambio de rol aplica cuando la persona renueva su sesión, como máximo en 30 minutos.</p></div>
+<div class="pie acciones"><button class="boton">{% if actual %}Guardar cambios{% else %}Crear usuario{% endif %}</button><a class="boton secundario" href="{% url 'admin_usuarios' %}">Cancelar</a></div></form>
+{% endblock %}

@@ -1,4 +1,5 @@
 {% extends "acceso/base.html" %}
-{% block titulo %}Registro{% endblock %}
-{% block contenido %}<a href="{% url 'entrar' %}">&larr; Volver</a><h2>Crea tu cuenta</h2>
-<form method="post" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}<button class="boton">Crear cuenta</button></form>{% endblock %}
+{% block titulo %}Crea tu cuenta{% endblock %}
+{% block contenido %}<div class="pila junta"><h2>Crea tu cuenta</h2><p class="suave">Con tu cuenta solicitas envíos y sigues cada pedido.</p></div>
+<form method="post" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}<button class="boton ancho">Crear cuenta</button></form>
+<p class="suave">¿Ya tienes cuenta? <a href="{% url 'entrar' %}">Inicia sesión</a></p>{% endblock %}

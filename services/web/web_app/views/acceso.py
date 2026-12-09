@@ -5,6 +5,7 @@ from django.views.decorators.http import require_POST
 from .. import sesion
 from ..api import Api, ApiError, SesionExpirada
 from ..formularios import LoginForm, RegistroForm, aplicar_errores
+from ..sesion import NOMBRE_ROL, requiere_rol
 
 
 def inicio(request):
@@ -76,3 +77,16 @@ def salir(request):
                 break
     request.session.flush()
     return redirect("entrar")
+
+
+@requiere_rol(*NOMBRE_ROL)
+def cuenta(request):
+    ficha = None
+    if request.usuario["rol"] == "cliente":
+        ficha = request.api.opcional("pedidos", "/api/clientes/me/")
+    movil = request.usuario["rol"] in ("cliente", "repartidor")
+    return render(
+        request,
+        "cuenta.html",
+        {"ficha": ficha, "base": "base_movil.html" if movil else "base_panel.html"},
+    )

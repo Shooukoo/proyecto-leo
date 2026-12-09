@@ -1,6 +1,6 @@
 {% extends "base_movil.html" %}{% load formato %}
 {% block titulo %}Avisos{% endblock %}{% block encabezado %}Avisos{% endblock %}
 {% block contenido %}
-{% for a in avisos %}<a class="tarjeta" href="{% url 'cliente_pedido' a.pedido %}"><strong>{{ a.titulo }}</strong><span class="suave">Pedido #{{ a.pedido }}{% if a.comentario %} · {{ a.comentario }}{% endif %}</span><span class="suave">{{ a.fecha|fecha }}</span></a>
-{% empty %}<div class="tarjeta suave">Sin avisos por ahora.</div>{% endfor %}
+{% if avisos %}<ul class="caja lista">{% for a in avisos %}<li><a class="renglon" href="{% url 'cliente_pedido' a.pedido %}"><span class="estado {{ a.estado_nuevo }}"><span class="oculto">{{ a.estado_nuevo|estado }}</span></span><div class="texto"><strong>{{ a.titulo }}</strong><span class="suave chico">Pedido #{{ a.pedido }}{% if a.comentario %}: {{ a.comentario }}{% endif %}</span><span class="suave chico">{{ a.fecha|fecha }}</span></div>{% icono "derecha" %}</a></li>{% endfor %}</ul>
+{% else %}<div class="vacio caja">{% icono "campana" %}<strong>Sin avisos por ahora</strong><span>Aquí verás cuando un envío salga a ruta, se entregue o tenga una incidencia.</span></div>{% endif %}
 {% endblock %}

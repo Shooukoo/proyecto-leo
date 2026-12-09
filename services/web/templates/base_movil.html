@@ -1,18 +1,14 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load formato %}
+{% block estilos %}{% include "estilos/movil.css" %}{% endblock %}
 {% block cuerpo %}
 <div class="movil">
-<header>
-<div class="fila entre">{% include "parciales/marca.html" %}
-<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="enlace">Salir</button></form></div>
-{% block volver %}{% endblock %}
-<h1>{% block encabezado %}{% endblock %}</h1>
-</header>
+{% block barra %}<header class="barra-sup{% block con_volver %}{% endblock %}">{% block volver %}{% endblock %}<h1>{% block encabezado %}{% endblock %}</h1>{% block accion %}{% endblock %}</header>{% endblock %}
 <main>
 {% include "parciales/mensajes.html" %}
 {% block contenido %}{% endblock %}
 </main>
-<nav aria-label="Principal">
-{% for ruta, texto in navegacion %}{% url ruta as destino %}<a class="pestana" href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+<nav class="pestanas-inf" aria-label="Secciones">
+{% for s in secciones %}<a href="{% url s.ruta %}"{% if s.activa %} aria-current="page"{% endif %}><span>{% icono s.icono %}</span><span>{{ s.texto }}</span></a>{% endfor %}
 </nav>
 </div>
 {% endblock %}

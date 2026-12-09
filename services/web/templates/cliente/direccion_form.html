@@ -1,0 +1,8 @@
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Nueva dirección{% endblock %}{% block encabezado %}Nueva dirección{% endblock %}
+{% block con_volver %} con-volver{% endblock %}
+{% block volver %}{% if volver_a_envio %}{% url 'cliente_nuevo' as destino %}{% else %}{% url 'cliente_direcciones' as destino %}{% endif %}{% include "parciales/volver.html" %}{% endblock %}
+{% block contenido %}
+<form method="post" class="caja"><div class="cuerpo">{% csrf_token %}{% include "parciales/campos.html" %}
+<button class="boton ancho">{% if volver_a_envio %}Guardar y volver al envío{% else %}Guardar dirección{% endif %}</button></div></form>
+{% endblock %}

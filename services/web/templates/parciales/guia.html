@@ -1,0 +1,13 @@
+{% load formato %}<section class="guia" aria-label="Guía del pedido #{{ pedido.id }}">
+<div class="encabezado-guia"><div class="numero"><span>Pedido</span><strong>#{{ pedido.id }}</strong><span class="folio">{{ pedido.folio }}</span></div>{% include "parciales/estado.html" with valor=pedido.estado %}</div>
+<div class="tramos-guia">
+<div><span>De</span>{% if pedido.origen_detalle %}<strong>{{ pedido.origen_detalle|direccion }}</strong>{% if pedido.cliente_nombre %}<span>{{ pedido.cliente_nombre }}</span>{% endif %}{% else %}<strong>—</strong>{% endif %}</div>
+<div><span>Para</span><strong>{{ pedido.destino_detalle|direccion }}</strong>{% if pedido.recibe.nombre %}<span>{{ pedido.recibe.nombre }}{% if pedido.recibe.telefono %}, {{ pedido.recibe.telefono }}{% endif %}</span>{% endif %}</div>
+</div>
+<div class="pie-guia">
+<div><span>Peso</span><strong>{{ pedido.peso_kg }} kg</strong></div>
+<div><span>Prioridad</span><strong>{{ pedido.prioridad|prioridad }}</strong></div>
+<div class="cobro"><span>Contra entrega</span><strong>{% if pedido.es_cod %}{{ pedido.monto_cod|dinero }}{% else %}No{% endif %}</strong></div>
+<div><span>Creado</span><strong>{{ pedido.creado|fecha }}</strong></div>
+</div>
+</section>

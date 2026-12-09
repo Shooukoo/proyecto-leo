@@ -4,11 +4,11 @@ from django import forms
 
 PRIORIDADES = [("normal", "Normal"), ("baja", "Baja"), ("alta", "Alta"), ("urgente", "Urgente")]
 ROLES = [
-    ("cliente", "cliente"),
-    ("repartidor", "repartidor"),
-    ("operador", "operador"),
-    ("gerente", "gerente"),
-    ("admin_sistema", "admin_sistema"),
+    ("cliente", "Cliente"),
+    ("repartidor", "Repartidor"),
+    ("operador", "Operador"),
+    ("gerente", "Gerente"),
+    ("admin_sistema", "Administrador"),
 ]
 
 

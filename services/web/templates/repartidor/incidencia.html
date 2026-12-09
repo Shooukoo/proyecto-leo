@@ -1,13 +1,18 @@
 {% extends "base_movil.html" %}{% load formato %}
-{% block titulo %}Incidencia{% endblock %}{% block encabezado %}Incidencia #{{ pedido.id }}{% endblock %}
-{% block volver %}<a href="{% url 'repartidor_pedido' pedido.id %}">&larr; Volver</a>{% endblock %}
+{% block titulo %}Incidencia{% endblock %}{% block encabezado %}Incidencia del #{{ pedido.id }}{% endblock %}
+{% block con_volver %} con-volver{% endblock %}
+{% block volver %}{% url 'repartidor_pedido' pedido.id as destino %}{% include "parciales/volver.html" %}{% endblock %}
 {% block contenido %}
-<div class="fila"><span class="suave">{{ pedido.destino_detalle.colonia }}</span>{% include "parciales/estado.html" with valor=pedido.estado %}</div>
-{% if pedido.estado == 'en_ruta' %}<form method="post" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}
+<div class="fila entre"><span class="suave">{{ pedido.destino_detalle.calle }} {{ pedido.destino_detalle.numero }}, {{ pedido.destino_detalle.colonia }}</span>{% include "parciales/estado.html" with valor=pedido.estado %}</div>
+{% if pedido.estado == 'en_ruta' %}<form method="post" class="caja"><div class="cuerpo">{% csrf_token %}{% include "parciales/errores.html" %}
+<div class="pila junta"><span class="etiqueta-campo">Motivos frecuentes</span><div class="sugerencias">{% for m in motivos %}<button type="button" class="sugerencia" data-motivo="{{ m }}">{{ m }}</button>{% endfor %}</div></div>
+{% include "parciales/campo.html" with campo=form.motivo %}{% include "parciales/campo.html" with campo=form.comentario %}
 <datalist id="motivos">{% for m in motivos %}<option value="{{ m }}">{% endfor %}</datalist>
-<div class="fila">{% for m in motivos %}<button type="button" class="boton secundario" onclick="document.getElementById('id_motivo').value=this.textContent">{{ m }}</button>{% endfor %}</div>
-<button class="boton">Reportar incidencia</button></form>
-{% elif pedido.estado == 'incidencia' %}<section class="tarjeta"><h2>Hay una incidencia abierta</h2>
-<form method="post" action="{% url 'repartidor_estado' pedido.id %}" class="pila">{% csrf_token %}<button class="boton" name="estado" value="en_ruta">Volver a ruta</button><button class="boton secundario" name="estado" value="devuelto">Marcar como devuelto</button></form></section>
-{% else %}<div class="tarjeta suave">Solo se reportan incidencias de pedidos en ruta.</div>{% endif %}
+<button class="boton ancho">Reportar incidencia</button></div></form>
+{% elif pedido.estado == 'incidencia' %}<section class="caja"><div class="cabeza"><div><h2>Hay una incidencia abierta</h2><p>Reintenta la entrega o regresa el paquete.</p></div></div>
+<form method="post" action="{% url 'repartidor_estado' pedido.id %}" class="cuerpo">{% csrf_token %}<button class="boton ancho" name="estado" value="en_ruta">Volver a ruta</button><button class="boton secundario ancho" name="estado" value="devuelto">Marcar como devuelto</button></form></section>
+{% else %}<div class="vacio caja">{% icono "info" %}<span>Solo se reportan incidencias de pedidos en ruta.</span></div>{% endif %}
 {% endblock %}
+{% block guion %}<script>
+document.querySelectorAll('[data-motivo]').forEach(b => b.addEventListener('click', () => { const c = document.getElementById('id_motivo'); c.value = b.dataset.motivo; c.focus(); }));
+</script>{% endblock %}

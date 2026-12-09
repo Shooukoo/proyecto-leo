@@ -1,0 +1,5 @@
+{% load formato %}<ol class="trayecto">
+<li><span class="nodo" aria-hidden="true"></span><div class="paso"><strong>Pedido creado</strong><span>{{ pedido.creado|fecha }}</span></div></li>
+{% for h in historial %}<li class="{{ h.estado_nuevo }}{% if forloop.last and h.estado_nuevo == 'en_ruta' %} actual{% endif %}"><span class="nodo" aria-hidden="true"></span><div class="paso"><strong>{{ h.estado_nuevo|estado }}</strong><span>{{ h.fecha|fecha }}{% if detalle %} por {{ repartidores|clave:h.usuario_id|default:"personal" }} (usuario #{{ h.usuario_id }}){% endif %}</span>{% if h.comentario %}<span>{{ h.comentario }}</span>{% endif %}</div></li>{% endfor %}
+{% if pedido.estado != 'entregado' and pedido.estado != 'devuelto' %}<li class="pendiente"><span class="nodo" aria-hidden="true"></span><div class="paso"><strong>Entregado</strong><span>Pendiente</span></div></li>{% endif %}
+</ol>

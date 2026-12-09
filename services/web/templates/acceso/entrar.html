@@ -1,5 +1,5 @@
 {% extends "acceso/base.html" %}
 {% block titulo %}Inicia sesión{% endblock %}
-{% block contenido %}<h2>Inicia sesión</h2>
-<form method="post" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}<button class="boton">Entrar</button></form>
-<a href="{% url 'registro' %}">Crear cuenta de cliente</a>{% endblock %}
+{% block contenido %}<div class="pila junta"><h2>Inicia sesión</h2><p class="suave">Usa el correo con el que te registraste.</p></div>
+<form method="post" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}<button class="boton ancho">Entrar</button></form>
+<p class="suave">¿Vas a enviar un paquete por primera vez? <a href="{% url 'registro' %}">Crea tu cuenta de cliente</a></p>{% endblock %}
