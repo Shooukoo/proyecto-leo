@@ -1,0 +1,9 @@
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Mis direcciones{% endblock %}{% block encabezado %}Mis direcciones{% endblock %}
+{% block accion %}<a class="boton chico accion" href="{% url 'cliente_direccion_nueva' %}">{% icono "mas" %}Agregar</a>{% endblock %}
+{% block contenido %}
+{% if direcciones %}<p class="suave">Elige entre estas direcciones al solicitar un envío, como origen o como destino.</p>
+<ul class="caja lista">{% for d in direcciones %}<li><div class="renglon">{% icono "pin" %}<div class="texto"><strong>{{ d.calle }} {{ d.numero }}</strong><span class="suave chico">{{ d.colonia }}, {{ d.ciudad }}, {{ d.estado }}, C.P. {{ d.codigo_postal }}</span>{% if d.referencias %}<span class="suave chico">{{ d.referencias }}</span>{% endif %}</div></div></li>{% endfor %}</ul>
+<p class="suave chico">Para corregir una dirección guardada, pide ayuda en el asistente.</p>
+{% else %}<div class="vacio caja">{% icono "pin" %}<strong>Aún no tienes direcciones</strong><span>Guarda tu domicilio y los de quienes reciben tus envíos.</span><a class="boton" href="{% url 'cliente_direccion_nueva' %}">Agregar una dirección</a></div>{% endif %}
+{% endblock %}

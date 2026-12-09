@@ -14,22 +14,36 @@ PANTALLAS = {
         "/cliente/",
         "/cliente/pedidos/5/",
         "/cliente/nuevo/",
+        "/cliente/direcciones/",
+        "/cliente/direcciones/nueva/",
         "/cliente/chat/",
         "/cliente/avisos/",
+        "/cuenta/",
     ],
     "repartidor": [
         "/repartidor/",
+        "/repartidor/historial/",
+        "/repartidor/historial/?estado=entregado",
+        "/cuenta/",
         "/repartidor/pedidos/5/",
         "/repartidor/pedidos/5/evidencia/",
         "/repartidor/pedidos/5/incidencia/",
     ],
     "operador": [
+        "/operador/",
         "/operador/pedidos/",
         "/operador/pedidos/nuevo/?cliente=9",
         "/operador/pedidos/5/",
         "/operador/pedidos/5/editar/",
-        "/operador/clientes/?cliente=9",
+        "/operador/clientes/",
+        "/operador/clientes/9/",
+        "/operador/clientes/nuevo/",
+        "/operador/clientes/9/editar/",
+        "/operador/clientes/9/direcciones/nueva/",
+        "/operador/direcciones/1/editar/",
+        "/operador/por-asignar/",
         "/operador/flota/",
+        "/cuenta/",
         "/operador/conversaciones/?c=abc123",
     ],
     "gerente": [
@@ -39,7 +53,12 @@ PANTALLAS = {
         "/gerente/reportes/?reporte=repartidor",
         "/gerente/reportes/?reporte=asistente&desde=2026-10-01",
     ],
-    "admin_sistema": ["/admin-sistema/usuarios/?id=1", "/admin-sistema/servicios/"],
+    "admin_sistema": [
+        "/admin-sistema/usuarios/",
+        "/admin-sistema/usuarios/nuevo/",
+        "/admin-sistema/usuarios/1/",
+        "/admin-sistema/servicios/",
+    ],
 }
 
 
@@ -58,7 +77,7 @@ def test_pantallas_publicas(client, url):
     [
         ("cliente", "/cliente/"),
         ("repartidor", "/repartidor/"),
-        ("operador", "/operador/pedidos/"),
+        ("operador", "/operador/"),
         ("gerente", "/gerente/"),
         ("admin_sistema", "/admin-sistema/usuarios/"),
     ],
@@ -264,3 +283,69 @@ def test_mensajes_del_chat_solo_admiten_negritas():
     assert salida == (
         "<strong>Pedido</strong> a-1 &lt;img src=x onerror=y&gt; <strong>&lt;b&gt;</strong>"
     )
+
+
+def test_direccion_del_cliente_vuelve_al_envio(entrar, backend):
+    sesion = entrar("cliente")
+    datos = {
+        "calle": "Juárez",
+        "numero": "4",
+        "colonia": "Centro",
+        "ciudad": "Sahuayo",
+        "codigo_postal": "59000",
+        "estado": "Michoacán",
+    }
+    assert sesion.post("/cliente/direcciones/nueva/", datos).url == "/cliente/direcciones/"
+    resp = sesion.post("/cliente/direcciones/nueva/?siguiente=envio", datos)
+    assert resp.url == "/cliente/nuevo/"
+    enviado = next(j for m, r, j, _ in backend.llamadas if r == "/api/direcciones/")
+    assert "latitud" not in enviado and "cliente" not in enviado
+
+
+def test_operador_edita_direccion_y_vuelve_al_cliente(entrar, backend):
+    sesion = entrar("operador")
+    datos = {
+        "calle": "Madero",
+        "numero": "12",
+        "colonia": "Centro",
+        "ciudad": "Sahuayo",
+        "codigo_postal": "59000",
+        "estado": "Michoacán",
+        "latitud": "20.05",
+    }
+    assert sesion.post("/operador/direcciones/1/editar/", datos).url == "/operador/clientes/9/"
+    assert sesion.post("/operador/clientes/9/direcciones/nueva/", datos).status_code == 302
+    assert backend.escrituras() == [("PATCH", "/api/direcciones/1/"), ("POST", "/api/direcciones/")]
+    alta = [j for m, r, j, _ in backend.llamadas if m == "POST" and r == "/api/direcciones/"][0]
+    assert alta["cliente"] == 9 and alta["latitud"] == "20.05"
+
+
+def test_asignar_desde_por_asignar_regresa_a_la_bandeja(entrar, backend):
+    sesion = entrar("operador")
+    datos = {"repartidor_id": "7", "volver": "por_asignar"}
+    assert sesion.post("/operador/pedidos/5/asignar/", datos).url == "/operador/por-asignar/"
+    assert sesion.post("/operador/pedidos/5/asignar/", {"repartidor_id": "7"}).url == (
+        "/operador/pedidos/5/"
+    )
+
+
+def test_alta_y_edicion_de_usuarios(entrar, backend):
+    sesion = entrar("admin_sistema")
+    datos = {"email": "n@example.com", "rol": "operador", "password": "", "is_active": "on"}
+    assert sesion.post("/admin-sistema/usuarios/1/", datos).url == "/admin-sistema/usuarios/"
+    assert sesion.post("/admin-sistema/usuarios/nuevo/", datos).url == "/admin-sistema/usuarios/"
+    assert backend.escrituras() == [("PATCH", "/api/users/1/"), ("POST", "/api/users/")]
+    patch = next(j for m, r, j, _ in backend.llamadas if m == "PATCH")
+    assert "password" not in patch
+
+
+def test_resumen_sigue_si_tracking_esta_caido(entrar, backend):
+    sesion = entrar("operador")
+    backend.fijas["GET", "/api/ubicaciones/ultimas/"] = [Respuesta(503, {"detail": "caído"})]
+    resp = sesion.get("/operador/")
+    assert resp.status_code == 200 and "caído" in resp.content.decode()
+
+
+def test_navegacion_marca_la_seccion_del_detalle(entrar):
+    html = entrar("operador").get("/operador/clientes/9/").content.decode()
+    assert 'href="/operador/clientes/" aria-current="page"' in html

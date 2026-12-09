@@ -1,7 +1,8 @@
-{% extends "base_movil.html" %}
-{% block titulo %}Mis pedidos{% endblock %}{% block encabezado %}Mis pedidos{% endblock %}
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Completa tu ficha{% endblock %}{% block encabezado %}Completa tu ficha{% endblock %}
 {% block contenido %}
-<section class="tarjeta"><h2>Tu cuenta aún no está vinculada</h2><span class="suave">Completa tu ficha para solicitar envíos. Si ya tienes envíos registrados en mostrador, pide que vinculen tu cuenta (ID {{ usuario.id }}) en lugar de crear una ficha nueva.</span>
-<form method="post" action="{% url 'cliente_ficha' %}" class="pila">{% csrf_token %}{% include "parciales/campos.html" %}<button class="boton">Crear mi ficha</button></form></section>
-<a class="boton secundario" href="{% url 'cliente_chat' %}">Abrir el asistente</a>
+<section class="caja"><div class="cabeza"><div><h2>Tu cuenta aún no está vinculada</h2><p>Completa tu ficha para solicitar envíos.</p></div></div>
+<form method="post" action="{% url 'cliente_ficha' %}" class="cuerpo">{% csrf_token %}{% include "parciales/campos.html" %}<button class="boton ancho">Crear mi ficha</button></form></section>
+<div class="aviso">{% icono "info" %}<span>¿Ya enviaste paquetes en mostrador? Pide que vinculen tu cuenta número {{ usuario.id }} en lugar de crear una ficha nueva.</span></div>
+<a class="boton secundario ancho" href="{% url 'cliente_chat' %}">{% icono "chat" %}Abrir el asistente</a>
 {% endblock %}

@@ -71,31 +71,44 @@ def nuevo(request):
     if not datos_ficha:
         return _sin_ficha(request)
     propias = [(d["id"], texto_direccion(d)) for d in datos_ficha["direcciones"]]
-    accion = request.POST.get("accion")
-    envio = EnvioForm(
-        request.POST if accion == "envio" else None, origenes=propias, destinos=propias
-    )
-    direccion = DireccionForm(request.POST if accion == "direccion" else None, prefix="dir")
-    # La persona cliente no captura coordenadas.
-    del direccion.fields["latitud"], direccion.fields["longitud"]
-    if accion == "direccion" and direccion.is_valid():
+    form = EnvioForm(request.POST or None, origenes=propias, destinos=propias)
+    if form.is_valid():
         try:
-            request.api.post("pedidos", "/api/direcciones/", direccion.cleaned_data)
-            messages.success(request, "Dirección guardada.")
-            return redirect("cliente_nuevo")
-        except ApiError as e:
-            aplicar_errores(direccion, e)
-    if accion == "envio" and envio.is_valid():
-        try:
-            creado = request.api.post("pedidos", "/api/pedidos/", envio.datos())
+            creado = request.api.post("pedidos", "/api/pedidos/", form.datos())
             messages.success(request, "Envío solicitado.")
             return redirect("cliente_pedido", pk=creado["id"])
         except ApiError as e:
-            aplicar_errores(envio, e)
+            aplicar_errores(form, e)
+    return render(request, "cliente/nuevo.html", {"form": form, "direcciones": propias})
+
+
+@solo_cliente
+def direcciones(request):
+    datos_ficha = _ficha(request)
+    if not datos_ficha:
+        return _sin_ficha(request)
+    return render(request, "cliente/direcciones.html", {"direcciones": datos_ficha["direcciones"]})
+
+
+@solo_cliente
+def direccion_nueva(request):
+    if not _ficha(request):
+        return _sin_ficha(request)
+    form = DireccionForm(request.POST or None)
+    # La persona cliente no captura coordenadas.
+    del form.fields["latitud"], form.fields["longitud"]
+    volver_a_envio = request.GET.get("siguiente") == "envio"
+    if form.is_valid():
+        try:
+            request.api.post("pedidos", "/api/direcciones/", form.cleaned_data)
+            messages.success(request, "Dirección guardada.")
+            return redirect("cliente_nuevo" if volver_a_envio else "cliente_direcciones")
+        except ApiError as e:
+            aplicar_errores(form, e)
     return render(
         request,
-        "cliente/nuevo.html",
-        {"form": envio, "direccion_form": direccion, "direcciones": propias},
+        "cliente/direccion_form.html",
+        {"form": form, "volver_a_envio": volver_a_envio},
     )
 
 

@@ -155,6 +155,7 @@ class Backend:
             },
             "/api/clientes/": lista(CLIENTE),
             "/api/clientes/9/": CLIENTE,
+            "/api/direcciones/1/": DIRECCION,
             "/api/clientes/me/": CLIENTE,
             "/api/ubicaciones/ultima/": UBICACION,
             "/api/ubicaciones/ultimas/": [UBICACION],

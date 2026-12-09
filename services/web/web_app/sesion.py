@@ -11,32 +11,97 @@ GESTION = ("operador", "gerente", "admin_sistema")
 INICIO = {
     "cliente": "cliente_pedidos",
     "repartidor": "repartidor_ruta",
-    "operador": "operador_pedidos",
+    "operador": "operador_resumen",
     "gerente": "gerente_indicadores",
     "admin_sistema": "admin_usuarios",
 }
 
+# Cada sección: (ruta, texto, icono, otras rutas que la marcan como activa).
+_PEDIDOS = (
+    "operador_pedidos",
+    "Pedidos",
+    "pedidos",
+    ("operador_pedido", "operador_pedido_nuevo", "operador_pedido_editar"),
+)
+_POR_ASIGNAR = ("operador_por_asignar", "Por asignar", "bandeja", ())
+_FLOTA = ("operador_flota", "Flota", "camion", ())
+_CLIENTES = (
+    "operador_clientes",
+    "Clientes",
+    "personas",
+    (
+        "operador_cliente",
+        "operador_cliente_nuevo",
+        "operador_cliente_editar",
+        "operador_direccion_nueva",
+        "operador_direccion_editar",
+    ),
+)
+_CONVERSACIONES = ("operador_chats", "Conversaciones", "chat", ())
+_INDICADORES = ("gerente_indicadores", "Indicadores", "grafica", ())
+_REPORTES = ("gerente_reportes", "Reportes", "documento", ())
+
+# Grupos de la barra lateral (panel). En móvil se usan las secciones sin agrupar.
 NAVEGACION = {
     "cliente": [
-        ("cliente_pedidos", "Pedidos"),
-        ("cliente_nuevo", "Nuevo"),
-        ("cliente_chat", "Chat"),
-        ("cliente_avisos", "Avisos"),
+        (
+            "",
+            [
+                ("cliente_pedidos", "Envíos", "paquete", ("cliente_pedido", "cliente_nuevo")),
+                (
+                    "cliente_direcciones",
+                    "Direcciones",
+                    "pin",
+                    ("cliente_direccion_nueva",),
+                ),
+                ("cliente_chat", "Asistente", "chat", ()),
+                ("cliente_avisos", "Avisos", "campana", ()),
+                ("cuenta", "Cuenta", "usuario", ()),
+            ],
+        )
     ],
     "repartidor": [
-        ("repartidor_ruta", "Pedidos"),
-        ("repartidor_entrega_actual", "Entrega"),
-        ("repartidor_incidencia_actual", "Incidencia"),
+        (
+            "",
+            [
+                (
+                    "repartidor_ruta",
+                    "Ruta",
+                    "ruta",
+                    ("repartidor_pedido", "repartidor_evidencia", "repartidor_incidencia"),
+                ),
+                ("repartidor_historial", "Historial", "reloj", ()),
+                ("cuenta", "Cuenta", "usuario", ()),
+            ],
+        )
     ],
     "operador": [
-        ("operador_pedidos", "Pedidos"),
-        ("operador_pedido_nuevo", "Nuevo pedido"),
-        ("operador_clientes", "Clientes"),
-        ("operador_flota", "Flota"),
-        ("operador_chats", "Conversaciones"),
+        (
+            "Operación",
+            [("operador_resumen", "Resumen", "resumen", ()), _PEDIDOS, _POR_ASIGNAR, _FLOTA],
+        ),
+        ("Clientes", [_CLIENTES]),
+        ("Atención", [_CONVERSACIONES]),
     ],
-    "gerente": [("gerente_indicadores", "Indicadores"), ("gerente_reportes", "Reportes")],
-    "admin_sistema": [("admin_usuarios", "Usuarios y roles"), ("admin_servicios", "Servicios")],
+    "gerente": [
+        ("Análisis", [_INDICADORES, _REPORTES]),
+        ("Operación", [_PEDIDOS, _FLOTA]),
+        ("Clientes", [_CLIENTES]),
+    ],
+    "admin_sistema": [
+        (
+            "Sistema",
+            [
+                (
+                    "admin_usuarios",
+                    "Usuarios y roles",
+                    "escudo",
+                    ("admin_usuario", "admin_usuario_nuevo"),
+                ),
+                ("admin_servicios", "Servicios", "servidor", ()),
+            ],
+        ),
+    ],
 }
 
 NOMBRE_ROL = {
@@ -75,13 +140,30 @@ def requiere_rol(*roles):
     return decorar
 
 
+def navegacion(rol, actual):
+    """Grupos de secciones del rol, con la sección de la pantalla actual marcada."""
+    return [
+        {
+            "titulo": titulo,
+            "secciones": [
+                {"ruta": ruta, "texto": texto, "icono": icono, "activa": actual in (ruta, *otras)}
+                for ruta, texto, icono, otras in secciones
+            ],
+        }
+        for titulo, secciones in NAVEGACION.get(rol, [])
+    ]
+
+
 def contexto(request):
     usuario = getattr(request, "session", {}).get("usuario")
     if not usuario:
         return {}
     rol = usuario["rol"]
+    coincidencia = getattr(request, "resolver_match", None)
+    grupos = navegacion(rol, coincidencia.url_name if coincidencia else None)
     return {
         "usuario": usuario,
         "nombre_rol": NOMBRE_ROL.get(rol, rol),
-        "navegacion": NAVEGACION.get(rol, []),
+        "navegacion": grupos,
+        "secciones": [s for g in grupos for s in g["secciones"]],
     }

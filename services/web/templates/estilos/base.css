@@ -1,0 +1,34 @@
+/* Variables y base. Paleta construida sobre el índigo #525AFF. */
+:root{
+--i50:#F0F1FF;--i100:#E2E4FF;--i200:#C7CAFF;--i300:#A2A7FF;--i400:#7A80FF;--i500:#525AFF;--i600:#3E45EB;--i700:#2F35C4;--i800:#23289A;--i900:#181B66;--i950:#0E1042;
+--tinta:#151833;--suave:#5B5F7E;--tenue:#8A8DA8;--linea:#E3E5EF;--linea-fuerte:#C9CCDD;--papel:#F6F7FB;--blanco:#fff;
+--ok:#0B7A55;--ok-fondo:#E3F6EE;--ok-punto:#14A473;
+--mal:#A8232B;--mal-fondo:#FDECEC;--mal-punto:#E0484F;
+--ambar:#7F4B00;--ambar-fondo:#FFF2DC;--ambar-punto:#E89B2A;
+--r-control:10px;--r-caja:14px;
+--sombra:0 1px 2px rgba(21,24,51,.05),0 8px 24px -16px rgba(21,24,51,.18);
+--letra:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--tinta);background:var(--papel);font:400 15px/1.5 var(--letra);font-feature-settings:"ss01";-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em;line-height:1.2}
+h1{font-size:26px}
+h2{font-size:17px}
+h3{font-size:15px}
+p{margin:0}
+a{color:var(--i600);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--i800)}
+:focus-visible{outline:2px solid var(--i500);outline-offset:2px;border-radius:4px}
+code{font:500 13px/1 var(--letra);background:var(--i50);color:var(--i800);padding:3px 7px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+.suave{color:var(--suave)}
+.chico{font-size:13px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.icono{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pila{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pila.junta{gap:8px}
+.fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.entre{justify-content:space-between}
+.recorte{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

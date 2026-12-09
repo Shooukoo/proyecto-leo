@@ -1,0 +1,24 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Resumen{% endblock %}{% block encabezado %}Resumen de la operación{% endblock %}
+{% block descripcion %}<p>Cómo va el reparto ahora y qué necesita atención.</p>{% endblock %}
+{% block acciones %}<a class="boton" href="{% url 'operador_pedido_nuevo' %}">{% icono "mas" %}Nuevo pedido</a>{% endblock %}
+{% block contenido %}
+{% for a in avisos %}<div class="aviso error">{% icono "alerta" %}<span>{{ a }}</span></div>{% endfor %}
+<div class="metricas">
+<a class="metrica destacada" href="{% url 'operador_por_asignar' %}"><span class="valor">{{ por_asignar }}</span><span class="nombre">Por asignar</span></a>
+<a class="metrica" href="{% url 'operador_pedidos' %}?estado=en_ruta"><span class="valor">{{ en_ruta }}</span><span class="nombre">En ruta con {{ repartidores_activos }} repartidor{{ repartidores_activos|pluralize:"es" }}</span></a>
+<a class="metrica{% if incidencias %} alerta{% endif %}" href="{% url 'operador_pedidos' %}?estado=incidencia"><span class="valor">{{ incidencias|length }}</span><span class="nombre">Incidencias abiertas</span></a>
+<a class="metrica{% if escaladas %} alerta{% endif %}" href="{% url 'operador_chats' %}"><span class="valor">{% if escaladas is None %}—{% else %}{{ escaladas }}{% endif %}</span><span class="nombre">Chats esperando a una persona</span></a>
+</div>
+<div class="columnas">
+<section class="caja"><div class="cabeza"><div><h2>Necesita atención</h2><p>Incidencias y repartidores sin señal.</p></div></div>
+{% if incidencias or sin_senal %}<ul class="lista">
+{% for nombre in sin_senal %}<li><a class="renglon" href="{% url 'operador_flota' %}"><span class="estado alerta">Sin señal</span><div class="texto"><strong>{{ nombre }}</strong><span class="suave chico">Tiene pedidos en ruta y no reporta su ubicación desde hace más de 30 minutos.</span></div>{% icono "derecha" %}</a></li>{% endfor %}
+{% for p in incidencias %}<li><a class="renglon" href="{% url 'operador_pedido' p.id %}"><span class="estado incidencia">Incidencia</span><div class="texto"><strong>Pedido #{{ p.id }}, {{ p.cliente_nombre }}</strong><span class="suave chico">{{ p.destino_detalle.colonia }}, {{ p.destino_detalle.ciudad }}{% if p.repartidor_id %} con {{ nombres|clave:p.repartidor_id|default:p.repartidor_id }}{% endif %}</span></div>{% icono "derecha" %}</a></li>{% endfor %}
+</ul>{% else %}<div class="vacio">{% icono "check" %}<strong>Todo en orden</strong><span>No hay incidencias ni repartidores sin señal.</span></div>{% endif %}
+</section>
+<section class="caja"><div class="cabeza"><div><h2>Pedidos por estado</h2><p>{{ total }} en total.</p></div></div>
+<ul class="lista">{% for e in estados %}<li><a class="renglon" href="{% url 'operador_pedidos' %}?estado={{ e.clave }}"><div class="texto">{% include "parciales/estado.html" with valor=e.clave %}</div><strong class="num">{{ e.total }}</strong>{% icono "derecha" %}</a></li>{% endfor %}</ul>
+</section>
+</div>
+{% endblock %}

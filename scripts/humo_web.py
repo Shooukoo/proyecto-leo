@@ -9,17 +9,32 @@ from http.cookiejar import CookieJar
 
 BASE = "http://localhost:8000"
 PANTALLAS = {
-    "cliente": ["/cliente/", "/cliente/nuevo/", "/cliente/chat/", "/cliente/avisos/"],
-    "repartidor": ["/repartidor/"],
+    "cliente": [
+        "/cliente/",
+        "/cliente/nuevo/",
+        "/cliente/direcciones/",
+        "/cliente/direcciones/nueva/",
+        "/cliente/chat/",
+        "/cliente/avisos/",
+        "/cuenta/",
+    ],
+    "repartidor": ["/repartidor/", "/repartidor/historial/", "/cuenta/"],
     "operador": [
+        "/operador/",
         "/operador/pedidos/",
         "/operador/pedidos/nuevo/",
-        "/operador/clientes/",
+        "/operador/por-asignar/",
         "/operador/flota/",
+        "/operador/clientes/",
+        "/operador/clientes/nuevo/",
         "/operador/conversaciones/",
     ],
     "gerente": ["/gerente/", "/gerente/reportes/?reporte=desempeno"],
-    "admin": ["/admin-sistema/usuarios/", "/admin-sistema/servicios/"],
+    "admin": [
+        "/admin-sistema/usuarios/",
+        "/admin-sistema/usuarios/nuevo/",
+        "/admin-sistema/servicios/",
+    ],
 }
 
 

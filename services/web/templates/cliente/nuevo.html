@@ -1,8 +1,17 @@
-{% extends "base_movil.html" %}
+{% extends "base_movil.html" %}{% load formato %}
 {% block titulo %}Solicitar envío{% endblock %}{% block encabezado %}Solicitar envío{% endblock %}
+{% block con_volver %} con-volver{% endblock %}
+{% block volver %}{% url 'cliente_pedidos' as destino %}{% include "parciales/volver.html" %}{% endblock %}
 {% block contenido %}
-{% if direcciones|length < 2 %}<div class="aviso">Agrega al menos dos direcciones (origen y destino) para solicitar un envío.</div>{% endif %}
-<form method="post" class="pila">{% csrf_token %}<input type="hidden" name="accion" value="envio">{% include "parciales/campos.html" %}<button class="boton">Solicitar</button></form>
-<details class="tarjeta"{% if direcciones|length < 2 or direccion_form.errors %} open{% endif %}><summary style="min-height:32px;cursor:pointer"><strong>Agregar una dirección</strong></summary>
-<form method="post" class="pila" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="accion" value="direccion">{% include "parciales/campos.html" with form=direccion_form %}<button class="boton secundario">Guardar dirección</button></form></details>
+{% if direcciones|length < 2 %}<div class="aviso warning">{% icono "pin" %}<div class="pila junta"><span>Necesitas al menos dos direcciones guardadas: una de origen y una de destino.</span><a href="{% url 'cliente_direccion_nueva' %}?siguiente=envio">Agregar una dirección</a></div></div>{% endif %}
+<form method="post" class="pila">{% csrf_token %}{% include "parciales/errores.html" %}
+<section class="caja"><div class="cabeza"><h2>Recorrido</h2><a class="enlace" href="{% url 'cliente_direccion_nueva' %}?siguiente=envio">{% icono "mas" %}Nueva dirección</a></div><div class="cuerpo">
+{% include "parciales/campo.html" with campo=form.direccion_origen %}{% include "parciales/campo.html" with campo=form.direccion_destino %}</div></section>
+<section class="caja"><div class="cabeza"><h2>Quién recibe</h2></div><div class="cuerpo">
+{% include "parciales/campo.html" with campo=form.destinatario_nombre %}{% include "parciales/campo.html" with campo=form.destinatario_telefono %}
+<span class="ayuda suave chico">Si lo dejas vacío, el paquete se entrega a tu nombre.</span></div></section>
+<section class="caja"><div class="cabeza"><h2>Paquete</h2></div><div class="cuerpo">
+{% include "parciales/campo.html" with campo=form.descripcion %}{% include "parciales/campo.html" with campo=form.peso_kg %}{% include "parciales/campo.html" with campo=form.prioridad %}
+{% include "parciales/campo.html" with campo=form.es_cod %}{% include "parciales/campo.html" with campo=form.monto_cod %}</div></section>
+<button class="boton ancho">Solicitar envío</button></form>
 {% endblock %}

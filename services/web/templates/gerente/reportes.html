@@ -1,13 +1,13 @@
 {% extends "base_panel.html" %}{% load formato %}
 {% block titulo %}Reportes{% endblock %}{% block encabezado %}Reportes{% endblock %}
+{% block descripcion %}<p>Elige un reporte y un periodo; puedes verlo aquí o descargarlo en CSV.</p>{% endblock %}
 {% block contenido %}
-<form class="tarjeta"><h2>Generar reporte</h2>{% include "parciales/errores.html" %}
-<div class="rejilla chica">{% for campo in form %}{% include "parciales/campo.html" %}{% endfor %}
-<div class="campo"><label for="rep">Reporte</label><select id="rep" name="reporte">{% for clave, r in reportes.items %}<option value="{{ clave }}"{% if request.GET.reporte == clave %} selected{% endif %}>{{ r.0 }}</option>{% endfor %}</select></div></div>
-<span class="suave">La ciudad no aplica al reporte del asistente.</span>
-<div class="fila"><button class="boton">Generar</button><button class="boton secundario" name="formato" value="csv">Descargar CSV</button></div></form>
-{% if columnas %}<h2>{{ elegido.0 }}</h2><div class="tarjeta tabla"><table><thead><tr>{% for c in columnas %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead><tbody>
-{% for fila in filas %}<tr>{% for c in fila %}<td>{{ c }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ columnas|length }}" class="suave">Sin datos en el periodo.</td></tr>{% endfor %}</tbody></table></div>
-{% else %}<div class="tarjeta tabla"><table><thead><tr><th scope="col">Reporte</th><th scope="col">Contenido</th><th scope="col">Acción</th></tr></thead><tbody>
-{% for clave, r in reportes.items %}<tr><td>{{ r.0 }}</td><td>{{ r.1 }}</td><td><a href="?reporte={{ clave }}">Ver<span class="suave"> {{ r.0|lower }}</span></a></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<form class="caja"><div class="cuerpo">{% include "parciales/errores.html" %}
+<fieldset style="border:0;padding:0;margin:0" class="pila junta"><legend class="etiqueta-campo" style="margin-bottom:8px">Reporte</legend>
+<div class="mosaico">{% for clave, r in reportes.items %}<label class="tarjeta-opcion"><input type="radio" name="reporte" value="{{ clave }}"{% if request.GET.reporte == clave or not request.GET.reporte and forloop.first %} checked{% endif %}><span><strong>{{ r.0 }}</strong><span class="suave chico">{{ r.1 }}</span></span></label>{% endfor %}</div></fieldset>
+<div class="filtros">{% for campo in form %}{% include "parciales/campo.html" %}{% endfor %}</div>
+<p class="suave chico">La ciudad no aplica al reporte del asistente.</p></div>
+<div class="pie acciones"><button class="boton">Ver reporte</button><button class="boton secundario" name="formato" value="csv">{% icono "descarga" %}Descargar CSV</button></div></form>
+{% if columnas %}<section class="caja"><div class="cabeza"><h2>{{ elegido.0 }}</h2></div><div class="tabla"><table><thead><tr>{% for c in columnas %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead><tbody>
+{% for fila in filas %}<tr>{% for c in fila %}<td{% if not forloop.first %} class="num"{% endif %}>{{ c }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ columnas|length }}"><div class="vacio"><span>Sin datos en el periodo.</span></div></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
 {% endblock %}

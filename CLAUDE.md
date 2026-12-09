@@ -78,7 +78,11 @@ The Mongo services set `DATABASES = {}` and have no Django models or `contrib.au
 
 ### Web
 
-`services/web` has no database: JWTs live in a signed-cookie session. All HTTP goes through `web_app/api.py` (token refresh, error mapping); `middleware.py` turns unhandled API errors into pages. Views are split by role under `web_app/views/`, guarded by `requiere_rol`; the APIs remain the real authorization. `dominio.TRANSICIONES` mirrors `Pedido.TRANSICIONES`. Tests replace `requests.request` with the fake `Backend` in `tests/conftest.py`, so an API response shape change must be reflected there. UI design: artifact "Plataforma paqueteria-ia".
+`services/web` has no database: JWTs live in a signed-cookie session. All HTTP goes through `web_app/api.py` (token refresh, error mapping); `middleware.py` turns unhandled API errors into pages. Views are split by role under `web_app/views/`, guarded by `requiere_rol`; the APIs remain the real authorization. `dominio.TRANSICIONES` mirrors `Pedido.TRANSICIONES`. Tests replace `requests.request` with the fake `Backend` in `tests/conftest.py`, so an API response shape change must be reflected there.
+
+- Navigation per role lives in `sesion.NAVEGACION`: groups of sections, each listing the URL names that mark it active, so a new detail or form screen must be added to its section. Cliente and repartidor use `base_movil.html` (bottom tabs); the other roles use `base_panel.html` (grouped sidebar). `/cuenta/` is shared by all roles.
+- Styles are split under `templates/estilos/` and inlined by `base.html` (no static files). Icons are an SVG sprite in `parciales/iconos.html`, used with `{% icono "nombre" %}`.
+- The palette is built on the indigo `#525AFF` (variables `--i50`…`--i950` in `estilos/base.css`). The artifact "Plataforma paqueteria-ia" shows the previous design.
 
 ## Configuration
 

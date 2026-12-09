@@ -5,11 +5,11 @@ from django import template
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.formats import date_format
-from django.utils.html import escape
+from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 from django.utils.timesince import timesince
 
-from .. import dominio
+from .. import dominio, sesion
 
 register = template.Library()
 
@@ -44,6 +44,24 @@ def hace(valor):
 @register.filter
 def estado(valor):
     return dominio.ESTADOS.get(valor, (valor or "").capitalize())
+
+
+@register.filter
+def rol(valor):
+    return sesion.NOMBRE_ROL.get(valor, valor)
+
+
+@register.filter
+def prioridad(valor):
+    return dominio.PRIORIDADES.get(valor, (valor or "").capitalize())
+
+
+@register.filter
+def dinero(valor):
+    try:
+        return f"${float(valor):,.2f}"
+    except (TypeError, ValueError):
+        return "—"
 
 
 @register.filter
@@ -83,3 +101,11 @@ def url_con(context, **cambios):
         else:
             params[k] = v
     return "?" + params.urlencode()
+
+
+@register.simple_tag
+def icono(nombre):
+    """Icono del sprite de base.html; decorativo, el texto va aparte."""
+    return format_html(
+        '<svg class="icono" aria-hidden="true"><use href="#i-{}"></use></svg>', nombre
+    )

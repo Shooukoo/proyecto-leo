@@ -1,8 +1,11 @@
-{% extends "base_movil.html" %}
-{% block titulo %}Mis pedidos{% endblock %}{% block encabezado %}Mis pedidos{% endblock %}
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Mis envíos{% endblock %}{% block encabezado %}Mis envíos{% endblock %}
+{% block accion %}<a class="boton chico accion" href="{% url 'cliente_nuevo' %}">{% icono "mas" %}Nuevo envío</a>{% endblock %}
 {% block contenido %}
-{% for p in pagina.resultados %}<article class="tarjeta"><div class="fila entre"><strong>Pedido #{{ p.id }}</strong>{% include "parciales/estado.html" with valor=p.estado %}</div>
-<div class="suave">{{ p.destino_detalle.colonia }}, {{ p.destino_detalle.ciudad }}</div><div class="suave">Prioridad {{ p.prioridad }}</div><a href="{% url 'cliente_pedido' p.id %}">Ver historial<span class="suave"> del pedido #{{ p.id }}</span></a></article>
-{% empty %}<div class="tarjeta"><span class="suave">Todavía no tienes envíos.</span><a class="boton" href="{% url 'cliente_nuevo' %}">Solicitar un envío</a></div>{% endfor %}
+{% if pagina.resultados %}<div class="tarjetas">
+{% for p in pagina.resultados %}<a class="tarjeta" href="{% url 'cliente_pedido' p.id %}"><div class="fila entre"><strong class="num">Pedido #{{ p.id }}</strong>{% include "parciales/estado.html" with valor=p.estado %}</div>
+<span>Para {{ p.destino_detalle.colonia }}, {{ p.destino_detalle.ciudad }}</span><span class="suave chico">Solicitado el {{ p.creado|fecha }}</span></a>
+{% endfor %}</div>
 {% if pagina.paginas > 1 %}{% include "parciales/paginacion.html" %}{% endif %}
+{% else %}<div class="vacio caja">{% icono "paquete" %}<strong>Todavía no tienes envíos</strong><span>Solicita el primero; te avisaremos en cada cambio de estado.</span><a class="boton" href="{% url 'cliente_nuevo' %}">Solicitar un envío</a></div>{% endif %}
 {% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base_panel.html" %}{% load formato %}
+{% block titulo %}Por asignar{% endblock %}{% block encabezado %}Por asignar{% endblock %}
+{% block descripcion %}<p>{{ total }} pedido{{ total|pluralize }} sin repartidor, agrupado{{ total|pluralize }} por zona de destino para armar rutas.</p>{% endblock %}
+{% block contenido %}
+{% for z in zonas %}<section class="caja"><div class="cabeza"><div><h2>{{ z.colonia }}, {{ z.ciudad }}</h2><p>{{ z.pedidos|length }} pedido{{ z.pedidos|length|pluralize }}, {{ z.peso|floatformat:2 }} kg</p></div></div>
+<div class="tabla"><table><thead><tr><th scope="col">Pedido</th><th scope="col">Destino</th><th scope="col">Prioridad</th><th scope="col">Peso</th><th scope="col">Asignar a</th></tr></thead><tbody>
+{% for p in z.pedidos %}<tr><td><a href="{% url 'operador_pedido' p.id %}"><strong class="num">#{{ p.id }}</strong></a><div class="suave chico">{{ p.cliente_nombre }}</div></td><td>{{ p.destino_detalle.calle }} {{ p.destino_detalle.numero }}</td><td><span class="prioridad {{ p.prioridad }}">{{ p.prioridad|prioridad }}</span></td><td class="num">{{ p.peso_kg }} kg</td>
+<td><form method="post" action="{% url 'operador_asignar' p.id %}" class="fila" style="flex-wrap:nowrap">{% csrf_token %}<input type="hidden" name="volver" value="por_asignar"><select name="repartidor_id" aria-label="Repartidor para el pedido #{{ p.id }}" required style="min-width:170px"><option value="">Elige</option>{% for id, nombre in repartidores.items %}<option value="{{ id }}">{{ nombre }}</option>{% endfor %}</select><button class="boton secundario chico">Asignar</button></form></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% empty %}<section class="caja"><div class="vacio">{% icono "check" %}<strong>No hay pedidos por asignar</strong><span>Los pedidos nuevos sin repartidor aparecerán aquí agrupados por colonia.</span></div></section>{% endfor %}
+{% endblock %}

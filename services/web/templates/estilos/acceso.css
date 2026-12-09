@@ -1,0 +1,23 @@
+/* Entrar y registro */
+.acceso{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}
+.portada{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:40px 48px;background:var(--i500);color:#fff;overflow:hidden}
+.portada .marca{color:#fff}
+.portada .marca .sello{background:#fff;color:var(--i500)}
+.portada h1{font-size:clamp(34px,4.2vw,54px);font-weight:600;line-height:1.04;letter-spacing:-.035em;max-width:11ch}
+.portada p{max-width:38ch;font-size:17px;color:var(--i100)}
+.portada .recorrido{flex:1;min-height:0;width:100%;max-width:560px;align-self:flex-end;color:#fff;opacity:.9}
+.puerta{display:flex;align-items:center;justify-content:center;padding:40px 24px;background:var(--blanco)}
+.puerta>main{width:100%;max-width:400px;display:flex;flex-direction:column;gap:22px}
+.puerta h2{font-size:26px}
+@media(max-width:860px){
+.acceso{grid-template-columns:minmax(0,1fr)}
+.portada{padding:24px 20px 28px;gap:18px}
+.portada h1{font-size:30px;max-width:16ch}
+.portada p{font-size:15px}
+.portada .recorrido{display:none}
+.puerta{align-items:flex-start;padding:28px 20px 40px}
+}
+/* Páginas de error y aviso */
+.solo{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.solo>main{width:100%;max-width:440px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.solo .codigo{font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--i500);font-variant-numeric:tabular-nums}

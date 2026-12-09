@@ -1,17 +1,21 @@
 {% extends "base.html" %}{% load formato %}
+{% block estilos %}{% include "estilos/panel.css" %}{% endblock %}
 {% block cuerpo %}
 <div class="panel">
-<header class="cabecera">
+<aside class="lateral">
 {% include "parciales/marca.html" %}
-<nav class="pestanas" aria-label="Principal">
-{% for ruta, texto in navegacion %}{% url ruta as destino %}<a class="pestana" href="{{ destino }}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
-</nav>
-<div class="fila"><span class="avatar" title="{{ usuario.email }}" aria-hidden="true">{{ usuario.email|iniciales }}</span>
-<div><div style="font-weight:500">{{ nombre_rol }}</div><div class="suave">{{ usuario.email }}</div></div>
-<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="boton secundario">Salir</button></form></div>
-</header>
-<main>
-<h1>{% block encabezado %}{% endblock %}</h1>
+<nav aria-label="Secciones">
+{% for grupo in navegacion %}<div class="grupo">{% if grupo.titulo %}<span>{{ grupo.titulo }}</span>{% endif %}
+{% for s in grupo.secciones %}<a class="seccion" href="{% url s.ruta %}"{% if s.activa %} aria-current="page"{% endif %}>{% icono s.icono %}{{ s.texto }}</a>
+{% endfor %}</div>
+{% endfor %}</nav>
+<div class="quien-soy">
+<a href="{% url 'cuenta' %}"{% if request.resolver_match.url_name == 'cuenta' %} aria-current="page"{% endif %}><span class="avatar" aria-hidden="true">{{ usuario.first_name|default:usuario.email|iniciales }}</span><span class="texto"><strong class="recorte">{{ usuario.first_name|default:usuario.email }}</strong><span class="suave">{{ nombre_rol }}</span></span></a>
+<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="icono-boton" title="Cerrar sesión">{% icono "salir" %}<span class="oculto">Cerrar sesión</span></button></form>
+</div>
+</aside>
+<main class="contenido">
+<header class="encabezado"><div>{% block migas %}{% endblock %}<h1>{% block encabezado %}{% endblock %}</h1>{% block descripcion %}{% endblock %}</div>{% block acciones %}{% endblock %}</header>
 {% include "parciales/mensajes.html" %}
 {% block contenido %}{% endblock %}
 </main>

@@ -1,0 +1,7 @@
+{% extends "base_movil.html" %}{% load formato %}
+{% block titulo %}Historial{% endblock %}{% block encabezado %}Historial{% endblock %}
+{% block contenido %}
+<nav class="segmentos" aria-label="Filtrar por estado"><a href="?"{% if not filtro %} aria-current="page"{% endif %}>Todos</a>{% for clave, texto in estados.items %}<a href="?estado={{ clave }}"{% if filtro == clave %} aria-current="page"{% endif %}>{{ texto }}s</a>{% endfor %}</nav>
+{% if pedidos %}<ul class="caja lista">{% for p in pedidos %}<li><a class="renglon" href="{% url 'repartidor_pedido' p.id %}"><div class="texto"><div class="fila entre"><strong>{{ p.destino_detalle.colonia }}</strong>{% include "parciales/estado.html" with valor=p.estado %}</div><span class="suave chico">Pedido #{{ p.id }}, {{ p.actualizado|fecha }}</span></div></a></li>{% endfor %}</ul>
+{% else %}<div class="vacio caja">{% icono "reloj" %}<strong>Sin entregas cerradas</strong><span>Los pedidos entregados o devueltos se guardan aquí.</span></div>{% endif %}
+{% endblock %}
