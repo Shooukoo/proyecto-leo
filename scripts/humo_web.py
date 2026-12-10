@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Recorre las pantallas de cada rol contra el stack real. Uso: scripts/humo_web.py <DEMO_PASSWORD>"""
+"""Recorre las pantallas de cada rol contra el stack real.
+
+Uso: scripts/humo_web.py <DEMO_PASSWORD> [URL]   (por omisión, http://localhost:8000)
+"""
 
 import re
 import sys
@@ -7,7 +10,7 @@ import urllib.parse
 import urllib.request
 from http.cookiejar import CookieJar
 
-BASE = "http://localhost:8000"
+BASE = sys.argv[2].rstrip("/") if len(sys.argv) > 2 else "http://localhost:8000"
 PANTALLAS = {
     "cliente": [
         "/cliente/",
@@ -41,6 +44,8 @@ PANTALLAS = {
 def main(password):
     for usuario, rutas in PANTALLAS.items():
         navegador = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+        # Por HTTPS, CSRF exige Origin o Referer, como los manda un navegador.
+        navegador.addheaders = [("Origin", BASE), ("Referer", f"{BASE}/entrar/")]
         html = navegador.open(f"{BASE}/entrar/").read().decode()
         csrf = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', html).group(1)
         datos = {"csrfmiddlewaretoken": csrf, "email": f"{usuario}@paqueteria.test"}

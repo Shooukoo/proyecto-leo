@@ -55,9 +55,15 @@ preparar() {
   paso "Cuentas de servicio"
   g iam service-accounts describe "$CUENTA" >/dev/null 2>&1 ||
     g iam service-accounts create paqueteria-run --display-name="paqueteria-ia en Cloud Run"
-  rol() {
-    g projects add-iam-policy-binding "$PROYECTO" --member="serviceAccount:$1" \
-      --role="$2" --condition=None >/dev/null
+  rol() {  # una cuenta recién creada tarda unos segundos en poder recibir permisos
+    local intento
+    for intento in 1 2 3 4 5 6; do
+      g projects add-iam-policy-binding "$PROYECTO" --member="serviceAccount:$1" \
+        --role="$2" --condition=None >/dev/null && return 0
+      echo "Reintentando permiso $2 ($intento/6)..." >&2
+      sleep 10
+    done
+    return 1
   }
   for r in roles/cloudsql.client roles/secretmanager.secretAccessor; do rol "$CUENTA" "$r"; done
   for r in roles/run.builder roles/artifactregistry.writer roles/logging.logWriter \

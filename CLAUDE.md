@@ -33,7 +33,7 @@ ruff check . && black --check . && isort --check .           # lint, as CI runs 
 From the repo root:
 
 ```sh
-python3 scripts/humo_web.py <DEMO_PASSWORD>             # log in as each role against the running stack
+python3 scripts/humo_web.py <DEMO_PASSWORD> [URL]       # log in as each role (default http://localhost:8000)
 PYTHON=python scripts/export_openapi.sh    # regenerate docs/api/*.yaml; needs every service's deps in that interpreter
 npx newman run postman/Entregable-2.postman_collection.json \
   -e postman/Entregable-2-local.postman_environment.json --env-var "demo_password=<DEMO_PASSWORD>"
